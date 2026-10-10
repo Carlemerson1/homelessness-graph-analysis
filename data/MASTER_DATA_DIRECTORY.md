@@ -19,7 +19,8 @@ This directory contains the raw and processed data used for this project. Below 
 
 * **Data Source:** [Disaster Dollars Database]
 * **Files:**
-  * `disaster_dollar_database/ddd_national_2018-2024.json` - Cleaned DDD data. See ddd-readme for more info
+  * `disaster_dollar_database/ddd_national_2018-2024.csv` - Cleaned DDD data. See ddd-readme for more info
+  
 ---
 
 ## ⚙️ General Notes

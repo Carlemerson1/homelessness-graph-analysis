@@ -3,7 +3,7 @@
 library(tidyverse)
 library(readr)
 
-d <- read_csv("data/transient/disaster_dollar_database/ddd_national_2015-2026.csv")
+d <- read_csv("data/transient/disaster_dollar_database/ddd_national_2018-2024.csv")
 
 d <- d |> 
   filter(year %in% 2018:2024, incident_type %in% c(
@@ -48,4 +48,4 @@ d <- d |>
     )
   )
 
-write_csv(d, file = "data/transient/disaster_dollar_database/ddd_national_2015-2026.csv")
+write_csv(d, file = "data/transient/disaster_dollar_database/ddd_national_2018-2024.csv")
