@@ -8,10 +8,13 @@ This folder contains persistent homelessness driver data. Documentation of chang
 ## Change Log
 *Newest changes go at the top.*
 
-<!-- Example template -->
+<!-- Example template
+
 *   **[YYYY-MM-DD]** - **[Name]**
     *   *What changed:* [e.g., updated mit living wage]
     *   *Affected files:* `file.csv`
+
+--->
 
 ---
 

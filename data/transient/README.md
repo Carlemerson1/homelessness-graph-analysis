@@ -10,12 +10,15 @@ This folder contains transient homelessness driver data. Documentation of change
 
 *   **[2026-10-10]** - **[Carl]**
     *   *What changed:* [e.g., imported disaster dollar data for US 2018-2024, filtered out some disaster types & funding program data. Details in data dictionary.]
-    *   *Affected files:* `file.csv`
+    *   *Affected files:* `ddd_national_2015-2026.csv`
 
-<!-- Example template -->
+<!-- Example template
+
 *   **[YYYY-MM-DD]** - **[Name]**
     *   *What changed:* [e.g., updated fema risk index]
     *   *Affected files:* `file.csv`
+
+--->
 
 ---
 

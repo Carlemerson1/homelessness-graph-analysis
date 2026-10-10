@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>ddd-readme</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="ddd-readme_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ddd-readme_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="ddd-readme_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="ddd-readme_files/libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="ddd-readme_files/libs/quarto-html/popper.min.js"></script>
+<script src="ddd-readme_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ddd-readme_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ddd-readme_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ddd-readme_files/libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="ddd-readme_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ddd-readme_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ddd-readme_files/libs/bootstrap/bootstrap-d6a003b94517c951b2d65075d42fb01b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<section id="disaster-dollar-database-ddd-dataset" class="level1">
+<h1>Disaster Dollar Database (DDD) Dataset</h1>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>Disaster Dollar Database is a program led by Sarah Labowitz through the Carnegie Endowment for International Peace. This dataset tracks federal disaster declarations and associated funding allocations across multiple programs: FEMA Individuals and Households Program (IHP), FEMA Public Assistance (PA), HUD’s Community Development Block Grant-Disaster Recovery (CDBG-DR) program, and the Small Business Administration’s (SBA) Disaster Loan Program. FEMA data was accessed through OpenFEMA. HUD data was collected through the Federal Register. SBA data was accessed through the SBA Office of Disaster Assistance disaster loan dataset.</p>
+</section>
+<section id="data-structure" class="level2">
+<h2 class="anchored" data-anchor-id="data-structure">Data Structure</h2>
+<p>The dataset is organized by incident, with each row representing a unique event.</p>
+<section id="key-columns" class="level3">
+<h3 class="anchored" data-anchor-id="key-columns">Key Columns</h3>
+<section id="event-information" class="level4">
+<h4 class="anchored" data-anchor-id="event-information">Event Information</h4>
+<ul>
+<li><code>year</code>: Year of the disaster event <strong>Note</strong> <em>(2018-2024)</em></li>
+<li><code>event</code>: Name/description of the disaster event; formatted based on FEMA’s typical event name on its individual incident websites<br>
+</li>
+<li><code>incident_number</code>: Unique FEMA identifier for the disaster incident<br>
+</li>
+<li><code>incident_start</code>: Start date of the incident (YYYY-MM-DD) as determined by FEMA<br>
+</li>
+<li><code>incident_end</code>: End date of the incident (YYYY-MM-DD) as determined by FEMA<br>
+</li>
+<li><code>declaration_date</code>: Date of presidential disaster declaration (YYYY-MM-DD)<br>
+</li>
+<li><code>days_to_declaration_from_start</code>: Number of days between the incident start date and the presidential disaster declaration date<br>
+</li>
+<li><code>days_to_declaration_from_end</code>: Number of days between the incident end date and the presidential disaster declaration date. This value can be negative when a declaration is issued before the incident’s official end date, which is common for ongoing events.<br>
+</li>
+<li><code>declaration_url</code>: Link to the official FEMA incident website. Note that FEMA is not consistent in posting websites in English or Spanish; some pages may be in Spanish.<br>
+</li>
+<li><code>state</code>: State abbreviation where the incident occurred. Note that the same event may impact multiple jurisdictions (e.g.&nbsp;Hurricane Isabel in North Carolina, Virginia, Maryland, District of Columbia, Delaware, and West Virginia); FEMA assigns individual incident numbers to each jurisdiction.<br>
+</li>
+<li><code>incident_type</code>: Type of event (e.g., hurricane, flood) as determined by FEMA <strong>Note</strong> <em>(kept incidents that can cause mass displacement)</em></li>
+</ul>
+</section>
+<section id="assistance-programs" class="level4">
+<h4 class="anchored" data-anchor-id="assistance-programs">Assistance Programs</h4>
+<p><strong>Note</strong> <em>IHP is the only funding type that measures household level damage/need, which is what would plausibly inform us regarding CoC-level transient homelessness drivers. PA may be helpful, but this is government level funding, and doesnt tell us much about displacement (think debris/road/utilities damage). SBA Loans depend on creditworthiness, skews to higher income individuals. HUG CDBG-DR is allocated to states and localities, not to CoCs, and flows 1-3+ years after disaster (measures recovery effort as opposed to impact).</em></p>
+<p><em>See about pulling county level housing assistance program data (OpenFEMA?)</em></p>
+<ul>
+<li><code>valid_ihp_applications</code>: Number of valid FEMA Individual and Household Program applications<br>
+</li>
+<li><code>eligible_ihp_applications</code>: Number of approved FEMA IHP applications<br>
+</li>
+<li><code>ihp_eligibility_rate</code>: Percentage of FEMA IHP applications approved (eligible applications divided by valid applications)<br>
+</li>
+<li><code>ihp_average_award</code>: Average amount awarded per eligible FEMA IHP application (USD) (total IHP divided by eligible applications)<br>
+</li>
+<li><code>ihp_total</code>: Total FEMA IHP funding allocated (USD). Note that FEMA pushes updates to its individual incident websites on a rolling basis; there may be discrepancies between this dataset and the “funding obligations” section of FEMA incident websites between dataset updates, especially for recent incidents.</li>
+</ul>
+<p><em>I kept these aggregate counts, but I dont think they are necessary for our research</em></p>
+<ul>
+<li><code>pa_total</code>: Total FEMA Public Assistance funding allocated (USD)<br>
+</li>
+<li><code>pa_projects_count</code>: Number of FEMA Public Assistance projects<br>
+</li>
+<li><code>cdbg_dr_allocation</code>: Sum of all HUD Community Development Block Grant-Disaster Recovery allocation amounts (USD) for the incident</li>
+<li><code>sba_total_approved_loan_amount</code>: Total Small Business Administration disaster loan funding approved for the incident (USD), including both home and business loans. See the SBA section below for the years covered.</li>
+</ul>
+<p><strong>DID NOT KEEP COLUMNS LISTED BELOW THIS POINT</strong></p>
+</section>
+<section id="federal-register-notices-frn" class="level4">
+<h4 class="anchored" data-anchor-id="federal-register-notices-frn">Federal Register Notices (FRN)</h4>
+<p>Congress appropriates funding to HUD for individual incidents on an emergency basis; HUD publishes its allocations to jurisdictions in the Federal Register. Based on the number of Congressional appropriations for an individual disaster, there are up to four Federal Register Notices (FRN1-FRN4) for an incident:</p>
+<ul>
+<li><code>frn{n}_date</code>: Publication date of the nth Federal Register Notice<br>
+</li>
+<li><code>frn{n}_url</code>: URL to access the Federal Register Notice<br>
+</li>
+<li><code>frn1_days_since_disaster</code>: Days between the presidential disaster declaration and the first FRN. This field is provided for FRN1 only.</li>
+</ul>
+<p>For each FRN, multiple grantees may be listed for an individual incident: up to 9 for FRN1, up to 4 each for FRN2 and FRN3, and 1 for FRN4. For example, for 2011 Alabama Severe Storms, Tornadoes, Straight-line Winds, and Flooding (1971), there are four grantees in FRN1: State of Alabama, City of Tuscaloosa, Jefferson County, and City of Birmingham. Each grantee received CDBG-DR funding to recover from the incident.</p>
+<ul>
+<li><code>frn{n}_grantee{m}_name</code>: Name of the mth grantee for FRN n<br>
+</li>
+<li><code>frn{n}_grantee{m}_url</code>: Associated URL for the grantee<br>
+</li>
+<li><code>frn{n}_grantee{m}_amount</code>: Amount allocated to the grantee (USD). Note that HUD often allocates funding to an individual grantee for multiple incidents. The original amount in the FRN is divided equally across the incidents in the dataset. Refer to the FRN to identify the original allocation amount.</li>
+</ul>
+</section>
+<section id="small-business-administration-disaster-loan-data" class="level4">
+<h4 class="anchored" data-anchor-id="small-business-administration-disaster-loan-data">Small Business Administration Disaster Loan Data</h4>
+<p>SBA loan data has been aggregated to reflect the total dollar amount of approved disaster loan per FEMA incident. Information on the breakdown between SBA disaster business loans and disaster home/residential loans are provided in years where such reporting was made available (FY2020-2022). SBA loan data currently extends up to FY 2022; incidents after FY 2022 show $0 in the SBA columns.</p>
+<ul>
+<li><code>sba_loan_count</code>: Total number of SBA disaster loans approved for the incident</li>
+<li><code>sba_home_approved_loan_amount</code>: Total SBA disaster loan funding approved for home/residential loans (USD). Data available for fiscal years 2020-2022; other years show $0 as the home/business breakdown was not tracked</li>
+<li><code>sba_home_loan_count</code>: Number of SBA disaster loans approved for home/residential purposes. Data available for fiscal years 2020-2022; other years show 0</li>
+<li><code>sba_business_approved_loan_amount</code>: Total SBA disaster loan funding approved for business loans (USD). Data available for fiscal years 2020-2022; other years show $0 as the home/business breakdown was not tracked</li>
+<li><code>sba_business_loan_count</code>: Number of SBA disaster loans approved for business purposes. Data available for fiscal years 2020-2022; other years show 0</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="data-formats" class="level2">
+<h2 class="anchored" data-anchor-id="data-formats">Data Formats</h2>
+<ul>
+<li>Dates: ISO 8601 format (YYYY-MM-DD)<br>
+</li>
+<li>Missing Values: Represented as <code>NA</code><br>
+</li>
+<li>Monetary Values: All amounts in USD, stored as numbers without currency symbols or thousand separators<br>
+</li>
+<li>Percentages: Stored as decimal numbers without percentage sign (e.g., 47.8 for 47.8%)</li>
+</ul>
+</section>
+<section id="usage-notes" class="level2">
+<h2 class="anchored" data-anchor-id="usage-notes">Usage Notes</h2>
+<ol type="1">
+<li>Some disasters may not have all FRNs or grantees<br>
+</li>
+<li>Some disasters may not have IHP and or PA<br>
+</li>
+<li>Monetary values should be treated as historical amounts from time of allocation<br>
+</li>
+<li>URLs should be verified before use as they may change over time<br>
+</li>
+<li>Carnegie’s Sustainability, Climate, and Geopolitics program maintains backup copies of OpenFEMA and relevant Federal Register Notices.</li>
+</ol>
+</section>
+<section id="data-update-frequency" class="level2">
+<h2 class="anchored" data-anchor-id="data-update-frequency">Data Update Frequency</h2>
+<p>The current version shows data up to May 31, 2026.</p>
+</section>
+<section id="contact-information" class="level2">
+<h2 class="anchored" data-anchor-id="contact-information">Contact Information</h2>
+<p>Please contact Sarah Labowitz at <a href="mailto:sarah.labowitz@ceip.org">sarah.labowitz@ceip.org</a> with any inquiries.</p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
