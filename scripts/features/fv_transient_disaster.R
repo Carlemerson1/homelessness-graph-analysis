@@ -29,7 +29,7 @@ panel <- list(
   reduce(full_join, by = c("stcofips", "year")) |>
   filter(year %in% YRS)
 
-panel |> anti_join(nri, by = "stcofips") |> distinct(stcofips) |> print()  # CT / AK mismatches -- resolve, then rerun
+panel |> anti_join(nri, by = "stcofips") |> distinct(stcofips) |> print()  # CT / AK mismatches
 
 panel <- panel |>
   semi_join(nri, by = "stcofips") |>
