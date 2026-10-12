@@ -15,7 +15,7 @@ vars <- c("severe_renter", "reg_renter", "reg_owner", "ha_renter", "ha_owner", "
           "n_ia_decl", "dmg", "n_cold")
 cum_vars <- c("severe_renter", "ha", "n_ia_decl", "dmg", "n_cold")
 
-# ---- raw county x year panel (effect layer uses this directly) ----
+# ---- raw county x year panel ----
 panel <- list(
   ihp |> mutate(year = year(incident_begin)) |>
     summarise(across(c(severe_renter, reg_renter, reg_owner, ha_renter, ha_owner, damage_owner), sum),
@@ -66,7 +66,7 @@ tier2 <- panel |>
 stopifnot(!anyDuplicated(select(fv, stcofips, year)),
           nrow(fv) == n_distinct(nri$stcofips) * length(GRAPH_YRS),
           !anyDuplicated(tier2$stcofips))
-nrow(tier2)  # exposed counties available for sub-clustering
+nrow(tier2)  # exposed counties available for subclustering
 fv |> group_split(year) |> map(\(d) round(cor(select(d, starts_with("dis_"))), 2))  # redundancy by year
 
 write_csv(fv,    "data/features/outputs/fv_transient_disaster_county_year.csv")

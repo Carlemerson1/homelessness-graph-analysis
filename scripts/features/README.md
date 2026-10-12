@@ -4,7 +4,7 @@
 Each script in this folder builds one feature block at the county level and writes it to `data/features/`. Blocks are joined, transformed and standardized in `fv_assemble.R` (not here), so all blocks get identical treatment and block weights live in one place.
 
 ## Methodology: One Graph Per Year, Cumulative Features (PROPOSAL)
-We build one similarity graph per year (2019–2024) and combine them, so the typology can reflect *when* communities were hit (as opposed to whether or not). Every transient feature in year t measures how far a county has drifted from its baseline by year t. Event-type shocks (disasters) are summed from 2018 through t; continuous shocks (rent, unemployment) are the level in t minus the 2019 level. The persistent block is the 2019 baseline and is the same in every year's graph.
+We build one similarity graph per year (2019–2024) and combine them, so the typology can reflect *when* communities were hit. Every transient feature in year t measures how far a county has drifted from its baseline by year t. Event-type shocks (disasters) are summed from 2018 through t; continuous shocks (rent, unemployment) are the level in t minus the 2019 level. The persistent block is the 2019 baseline and is the same in every year's graph.
 
 Cumulative values only go up, so a shock persists as a signal instead of flashing for one year and then reversing (+X then −X) the way year-over-year differences do. Two counties hit by similar hurricanes in 2020 and 2021 look alike from 2021 onward, and the year they converge marks when the shock arrived. Dropping a graph year (e.g., 2020, where ACS is interpolated) loses no disaster information, because later years still include those events.
 
@@ -40,7 +40,7 @@ Every value is cumulative from 2018 through `year`.
 | `dis_cold_events_py` | NOAA cold events per year elapsed since 2018 | NY Fed |
 
 ### Tier 2: Shock character + response (exposed counties only)
-One row per county that received any FEMA housing assistance in 2018–2024. Use it only to sub-cluster within exposed counties; never fill it with zeros or imputed values for the full sample. It summarizes the whole window, so don't attach it to individual graph years: in the 2019 graph it would leak information from later years.
+One row per county that received any FEMA housing assistance in 2018–2024. Use for subcluster within exposed counties; DO NOT fill it with zeros or imputed values for the full sample. It summarizes the whole window, so don't attach it to individual graph years: in the 2019 graph it would leak information from later years.
 
 | Feature | Definition | Captures |
 |---|---|---|
