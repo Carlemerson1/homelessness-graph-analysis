@@ -8,6 +8,14 @@ This folder contains transient homelessness driver data. Documentation of change
 ## Change Log
 *Newest changes go at the top.*
 
+*   **[2026-10-12]** - **[Carl]**
+    *   *What changed:* Cleaned Disaster Dollar Database (DDD) disaster records.
+        *   Filtered on `incident_start` year 2018–2024 (2018 = lead year), not `year`; fixed the earlier 2018–2026 range.
+        *   Mapped incident types to NRI hazard codes (`hrcn`, `ifld`, `wfir`, `trnd`, `erqk`, `cold`) so DDD joins directly to NRI. Added Coastal Storm to `hrcn`.
+        *   Dropped PA columns (PA funds government infrastructure, not households) and derived ratios (`ihp_eligibility_rate`, `ihp_average_award`), which get recomputed after aggregation.
+        *   **Limitation:** DDD reports each disaster per state, not per county. County-level IHP will come from OpenFEMA Housing Assistance (Owners/Renters) data; DDD supplies event metadata, response speed and state-level CDBG-DR/SBA.
+    *   *Affected files:* `ddd_clean.R`, `ddd_disasteraid_state_2018-2024.csv`
+
 *   **[2026-10-10]** - **[Carl]**
     *   *What changed:* [e.g., imported disaster dollar data for US 2018-2024, filtered out some disaster types & funding program data. Details in data dictionary.]
     *   *Affected files:* `ddd_national_2015-2026.csv`

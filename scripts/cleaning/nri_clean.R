@@ -36,10 +36,12 @@ nri <- d |>
     ealb_erqk  = replace_na(ERQK_EALB, 0),
     afreq_cold = rowSums(cbind(WNTW_AFREQ, CWAV_AFREQ, ISTM_AFREQ), na.rm = TRUE),
     resl_value = RESL_VALUE
-  )
+  ) |>
+  mutate(across(starts_with("ealb_"), ~ .x / buildvalue,
+                .names = "alrb_{str_remove(.col, 'ealb_')}"))
 
 # sanity checks
 stopifnot(!anyDuplicated(nri$stcofips), all(nri$buildvalue > 0, na.rm = TRUE))
 nri |> filter(str_starts(stcofips, "09")) |> pull(stcofips)  # CT: old counties or planning regions?
 
-write_csv(nri, "data/persistent/NRI_Table_Counties/nri_hazardloss_county_2025.csv")
+write_csv(nri, "data/persistent/NRI_Table_Counties/nri_hazardrisk_county_2025.csv")

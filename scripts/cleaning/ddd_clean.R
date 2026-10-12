@@ -1,51 +1,25 @@
-# Disaster Dollars Data - cleaning
-
+# Disaster Dollar Database - cleaning
 library(tidyverse)
-library(readr)
 
-d <- read_csv("data/transient/disaster_dollar_database/ddd_national_2018-2024.csv")
+d <- read_csv("data/transient/disaster_dollar_database/disaster_dollar_database_2026_05_31.csv")
 
-d <- d |> 
-  filter(year %in% 2018:2024, incident_type %in% c(
-    # hurricane stuff
-    "Hurricane", "Tropical Storm", "Tropical Depression",
-
-    # flood stuff
-    "Flood", "Dam/Levee Break",
-
-    # winter stuff
-    "Winter Storm", "Snowstorm", "Severe Ice Storm", "Freezing",
-
-    # wildfire
-    "Fire",
-
-    # earthquake
-    "Earthquake",
-
-    # tornado
-    "Tornado")
-  ) |> 
-  select(
-  # event info
-  "year", "event", "incident_number", "incident_start", "incident_end", "declaration_date",
-  "days_to_declaration_from_start", "declaration_url", "state", "incident_type",
-
-  # keep IHP + PA records (columns)
-  "valid_ihp_applications", "eligible_ihp_applications", "ihp_eligibility_rate",
-  "ihp_average_award", "ihp_total", "pa_total", "pa_projects_count", "cdbg_dr_allocation",
-  "sba_total_approved_loan_amount"
+# FEMA incident type -> NRI hazard code (matches nri_hazardrisk_county.csv)
+hazard_map <- c(
+  "Hurricane" = "hrcn", "Tropical Storm" = "hrcn", "Tropical Depression" = "hrcn", "Coastal Storm" = "hrcn",
+  "Flood" = "ifld", "Dam/Levee Break" = "ifld",
+  "Fire" = "wfir", "Tornado" = "trnd", "Earthquake" = "erqk",
+  "Winter Storm" = "cold", "Snowstorm" = "cold", "Severe Ice Storm" = "cold", "Freezing" = "cold"
 )
 
-# collapse incidents into relevant categories
-d <- d |>
-  mutate(
-    incident_type = case_match(
-      incident_type,
-      c("Winter Storm", "Snowstorm", "Severe Ice Storm", "Freezing") ~ "Winter Storm Severe",
-      c("Hurricane", "Tropical Storm", "Tropical Depression") ~ "Hurricane/Tropical",
-      c("Flood", "Dam/Levee Break") ~ "Flooding",
-      .default = incident_type
-    )
-  )
+ddd <- d |>
+  mutate(hazard = unname(hazard_map[incident_type]),
+         incident_start = as.Date(incident_start)) |>
+  filter(!is.na(hazard), year(incident_start) %in% 2018:2026) |>
+  select(incident_number, event, state, incident_type, hazard,
+         incident_start, incident_end, declaration_date, days_to_declaration_from_start,
+         valid_ihp_applications, eligible_ihp_applications, ihp_total,
+         cdbg_dr_allocation, sba_total_approved_loan_amount)
 
-write_csv(d, file = "data/transient/disaster_dollar_database/ddd_national_2018-2024.csv")
+stopifnot(!anyDuplicated(select(ddd, incident_number, state)))
+
+write_csv(ddd, "data/transient/disaster_dollar_database/ddd_disasteraid_state_2018-2026.csv")

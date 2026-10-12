@@ -8,7 +8,17 @@ This folder contains persistent homelessness driver data. Documentation of chang
 ## Change Log
 *Newest changes go at the top.*
 
-*   **[2026-10-12]** - **Carl**
+*   **[2026-10-12]** - **[Carl]**
+    *   *What changed:* Moved the typology to county level, so NRI features are now final at the county level.
+        *   Added building loss rates `alrb_<hazard>` = `ealb_<hazard>` / `buildvalue` for each hazard group.
+        *   No population weighting: each county is its own unit, so `afreq_cold` and `resl_value` are used as-is. Weighting only comes back if we aggregate counties to CoCs.
+        *   Kept the `ealb_*` dollar columns. We need expected loss in dollars as the denominator for the loss-surprise metric (realized / expected).
+        *   Renamed the output to `nri_hazardrisk_county.csv` (it now has rates, not just loss components).
+        *   PIT counts are still reported by CoC, so the outcome analysis will need a county → CoC mapping!
+        * **READ DATA DICTIONARY NOTES - WE PROBABLY NEED TO DO SOME FEATURE TRANSFORMS DURING FV CONSTRUCTION**
+    *   *Affected files:* `nri_clean.R`, `nri_hazardrisk_county.csv`
+
+*   **[2026-10-12]** - **[Carl]**
     *   *What changed:* Cleaned FEMA National Risk Index (county table) into hazard features for the persistent partition.
         *   Read `STCOFIPS`/`STATEFIPS` as character and zero-padded them. Numeric parsing was dropping leading zeros (`01001` → `1001`), which would break joins.
         *   Added cold wave (`CWAV_`) back in. Winter exposure is a feature because cold is an exposure risk for unsheltered people, and cold wave belongs in that group with winter weather and ice storm.

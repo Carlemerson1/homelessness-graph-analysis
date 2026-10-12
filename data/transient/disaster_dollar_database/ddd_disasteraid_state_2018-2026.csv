@@ -1,0 +1,280 @@
+incident_number,event,state,incident_type,hazard,incident_start,incident_end,declaration_date,days_to_declaration_from_start,valid_ihp_applications,eligible_ihp_applications,ihp_total,cdbg_dr_allocation,sba_total_approved_loan_amount
+4910,Northern Mariana Islands Super Typhoon Sinlaku,MP,Hurricane,hrcn,2026-04-11,2026-04-18,2026-04-23,12,11319,5421,24023361.43,NA,0
+4909,"Hawaii Severe Storms, Flooding, Landslides, and Mudslides",HI,Flood,ifld,2026-03-10,2026-03-24,2026-04-07,28,3240,1776,12728550.96,NA,0
+4906,"Washington Severe Storms, Straight-Line Winds, Flooding, Landslides, and Mudslides",WA,Flood,ifld,2025-12-05,2025-12-19,2026-04-07,123,1994,1008,9391410.25,NA,0
+4901,Montana Severe Storms and Flooding,MT,Flood,ifld,2025-12-09,2025-12-11,2026-04-07,119,NA,NA,NA,NA,0
+4900,Louisiana Severe Winter Storm,LA,Winter Storm,cold,2026-01-23,2026-01-27,2026-02-18,26,NA,NA,NA,NA,0
+4899,Mississippi Severe Winter Storm,MS,Winter Storm,cold,2026-01-23,2026-01-27,2026-02-06,14,81169,37463,121466256.3,NA,0
+4898,Tennessee Severe Winter Storm,TN,Winter Storm,cold,2026-01-22,2026-01-27,2026-02-06,15,66222,29417,67136955.13,NA,0
+4893,"Alaska Severe Storms, Flooding, and Remnants of Typhoon Halong",AK,Flood,ifld,2025-10-08,2025-10-13,2025-10-22,14,2507,2075,47986117.82,NA,0
+4892,"Wisconsin Severe Storms, Straight-Line Winds, Flooding, and Mudslides",WI,Flood,ifld,2025-08-09,2025-08-12,2025-09-11,33,45721,36835,209757241.7,NA,0
+4890,South Dakota Severe Storm and Flooding,SD,Flood,ifld,2025-06-12,2025-06-16,2025-09-11,91,363,347,3147851.7,NA,0
+4889,North Carolina Tropical Depression Chantal,NC,Tropical Depression,hrcn,2025-07-06,2025-07-07,2025-09-11,67,NA,NA,NA,NA,0
+4887,"Montana Severe Storms, Straight-Line Winds, and Flooding",MT,Flood,ifld,2025-05-18,2025-05-22,2025-09-11,116,NA,NA,NA,NA,0
+4886,"New Mexico Severe Storms, Flooding, and Landslides",NM,Flood,ifld,2025-06-23,2025-08-05,2025-07-22,29,819,624,9304888.77,NA,0
+4884,"West Virginia Severe Storms, Straight-Line Winds, Flooding, Landslides, and Mudslides",WV,Flood,ifld,2025-06-14,2025-06-15,2025-07-22,38,1134,915,11856872.3,NA,0
+4882,"Indiana Severe Storms, Straight-Line Winds, Tornadoes, and Flooding",IN,Flood,ifld,2025-03-30,2025-04-09,2025-07-22,114,NA,NA,NA,NA,0
+4880,Michigan Severe Winter Storm,MI,Severe Ice Storm,cold,2025-03-28,2025-03-30,2025-07-22,116,NA,NA,NA,NA,0
+4879,"Texas Severe Storms, Straight-Line Winds, and Flooding",TX,Flood,ifld,2025-07-02,2025-07-18,2025-07-06,4,8634,3878,41230753.76,NA,0
+4873,"Arkansas Severe Storms, Tornadoes, and Flooding",AR,Flood,ifld,2025-04-02,2025-04-22,2025-05-21,49,8305,4132,24592040.88,NA,0
+4871,Texas Severe Storms and Flooding,TX,Flood,ifld,2025-03-26,2025-03-28,2025-05-21,56,18686,15447,108944760.5,NA,0
+4870,Iowa Severe Winter Storm,IA,Winter Storm,cold,2025-03-19,2025-03-19,2025-05-21,63,NA,NA,NA,NA,0
+4868,Nebraska Severe Winter Storm and Straight-Line Winds,NE,Winter Storm,cold,2025-03-18,2025-03-19,2025-05-21,64,NA,NA,NA,NA,0
+4866,Oklahoma Wildfires and Straight-Line Winds,OK,Fire,wfir,2025-03-14,2025-03-21,2025-05-21,68,667,381,8035978.2,NA,0
+4858,South Carolina Severe Storms and Flooding,SC,Flood,ifld,2024-11-06,2024-11-14,2025-01-10,65,NA,NA,NA,NA,0
+4856,California Wildfires and Straight-Line Winds,CA,Fire,wfir,2025-01-07,2025-01-31,2025-01-08,1,261117,35153,176701241.1,NA,0
+4854,Oregon Wildfires,OR,Fire,wfir,2024-07-10,2024-08-23,2025-01-01,175,NA,NA,NA,NA,0
+4852,North Dakota Wildfires and Straight-Line Winds,ND,Fire,wfir,2024-10-05,2024-10-06,2024-12-24,80,NA,NA,NA,NA,0
+4851,West Virginia Post-Tropical Storm Helene,WV,Tropical Storm,hrcn,2024-09-25,2024-09-28,2024-12-09,75,1146,612,3701717.52,NA,0
+4850,Puerto Rico Tropical Storm Ernesto,PR,Tropical Storm,hrcn,2024-08-13,2024-08-16,2024-11-27,106,NA,NA,NA,NA,0
+4849,Washington Wildfires,WA,Fire,wfir,2024-07-17,2024-08-21,2024-11-26,132,NA,NA,NA,NA,0
+4848,Kentucky Remnants of Hurricane Helene,KY,Tropical Storm,hrcn,2024-09-27,2024-09-30,2024-11-26,60,NA,NA,NA,NA,0
+4845,Wyoming Wildfires,WY,Fire,wfir,2024-08-21,2024-08-31,2024-11-13,84,NA,NA,NA,NA,0
+4844,Florida Hurricane Milton,FL,Hurricane,hrcn,2024-10-05,2024-11-02,2024-11-05,31,30,0,0,NA,0
+4843,New Mexico Severe Storm and Flooding,NM,Flood,ifld,2024-10-19,2024-10-20,2024-11-01,13,3121,2177,22904698.63,68593500,0
+4841,U.S. Virgin Islands Tropical Storm Ernesto,VI,Tropical Storm,hrcn,2024-08-13,2024-08-16,2024-10-25,73,NA,NA,NA,NA,0
+4840,Arizona Flooding,AZ,Flood,ifld,2024-08-22,2024-08-23,2024-10-25,64,27,24,190107.41,NA,0
+4837,North Carolina Potential Tropical Cyclone Eight,NC,Tropical Storm,hrcn,2024-09-16,2024-09-20,2024-10-19,33,NA,NA,NA,NA,0
+4836,Alaska Flooding,AK,Flood,ifld,2024-08-05,2024-08-06,2024-10-16,72,281,213,3729035.59,9338000,0
+4835,South Carolina Tropical Storm Debby,SC,Tropical Storm,hrcn,2024-08-04,2024-08-22,2024-09-29,56,NA,NA,NA,NA,0
+4834,Florida Hurricane Milton,FL,Hurricane,hrcn,2024-10-05,2024-11-02,2024-10-11,6,1052728,301627,885932280.5,703399000,0
+4833,Arizona Watch Fire,AZ,Fire,wfir,2024-07-10,2024-07-17,2024-10-04,86,31,27,987262.51,NA,0
+4832,Tennessee Tropical Storm Helene,TN,Tropical Storm,hrcn,2024-09-26,2024-09-30,2024-10-02,6,14563,7475,37793993.46,42869000,0
+4831,Virginia Tropical Storm Helene,VA,Tropical Storm,hrcn,2024-09-25,2024-10-03,2024-10-01,6,10335,4505,19147030.45,46670000,0
+4830,Georgia Hurricane Helene,GA,Hurricane,hrcn,2024-09-24,2024-10-30,2024-09-30,6,392077,220891,395351396.2,88575333,0
+4829,South Carolina Hurricane Helene,SC,Hurricane,hrcn,2024-09-25,2024-10-07,2024-09-29,4,443999,251536,333685945.7,150354000,0
+4828,Florida Hurricane Helene,FL,Hurricane,hrcn,2024-09-23,2024-10-07,2024-09-28,5,320063,170691,862290325.8,700706000,0
+4827,North Carolina Tropical Storm Helene,NC,Tropical Storm,hrcn,2024-09-25,2024-12-18,2024-09-28,3,282711,161041,566663868.1,1653130000,0
+4826,"Vermont Severe Storms, Flooding, Landslides, and Mudslides",VT,Flood,ifld,2024-07-29,2024-07-31,2024-09-26,59,318,227,1983856.22,NA,0
+4825,New York Remnants of Tropical Storm Debby,NY,Tropical Storm,hrcn,2024-08-08,2024-08-10,2024-09-24,47,NA,NA,NA,NA,0
+4823,Washington Wildfires,WA,Fire,wfir,2024-06-22,2024-07-08,2024-09-24,94,23,19,726953.54,NA,0
+4821,Georgia Tropical Storm Debby,GA,Tropical Storm,hrcn,2024-08-04,2024-08-20,2024-09-24,51,7373,2774,10832580.22,88575333,0
+4819,"Illinois Severe Storms, Tornadoes, Straight-Line Winds, and Floodng",IL,Flood,ifld,2024-07-13,2024-07-16,2024-09-20,69,63030,43898,209941238,345124333,0
+4818,New York Severe Storm and Flooding,NY,Tropical Storm,hrcn,2024-08-08,2024-08-10,2024-09-20,43,123,117,1251037.88,NA,0
+4817,Louisiana Hurricane Francine,LA,Hurricane,hrcn,2024-09-09,2024-09-12,2024-09-16,7,46558,24240,91504477.41,117946000,0
+4816,Vermont Severe Storms and Flooding,VT,Flood,ifld,2024-08-22,2024-08-24,2024-09-11,20,NA,NA,NA,NA,0
+4815,Pennsylvania Tropical Storm Debby,PA,Tropical Storm,hrcn,2024-08-09,2024-08-10,2024-09-11,33,1170,817,7907081.22,14620000,0
+4814,"New York Severe Storm, Tornadoes, and Flooding",NY,Flood,ifld,2024-07-10,2024-07-11,2024-08-29,50,NA,NA,NA,NA,0
+4809,New Mexico Severe Storms and Flooding,NM,Flood,ifld,2024-06-20,2024-06-21,2024-08-20,61,NA,NA,NA,NA,0
+4807,"South Dakota Severe Storms, Straight-Line Winds, and Flooding",SD,Flood,ifld,2024-06-16,2024-07-08,2024-08-15,60,1411,1126,10007541.36,15375000,0
+4806,Florida Hurricane Debby,FL,Tropical Storm,hrcn,2024-08-01,2024-08-27,2024-08-10,9,45493,16571,63338524.7,339347133,0
+4805,"Puerto Rico Severe Storms, Flooding, Landslides, and Mudslides",PR,Flood,ifld,2024-04-29,2024-05-10,2024-07-23,85,NA,NA,NA,NA,0
+4799,New Hampshire Severe Winter Storm and Flooding,NH,Winter Storm,cold,2024-04-03,2024-04-05,2024-07-10,98,NA,NA,NA,NA,0
+4798,Texas Hurricane Beryl,TX,Hurricane,hrcn,2024-07-05,2024-07-09,2024-07-09,4,1083187,740057,935108438.9,468829000,0
+4797,Minnesota Severe Storms and Flooding,MN,Flood,ifld,2024-06-16,2024-07-04,2024-06-28,12,4090,3074,16916975.81,NA,0
+4795,"New Mexico South Fork Fire, Salt Fire, and Flooding",NM,Fire,wfir,2024-06-17,2024-08-20,2024-06-20,3,3051,679,8519352.4,68593500,0
+4793,"Hawaii Severe Storms, Flooding, and Landslides",HI,Flood,ifld,2024-04-11,2024-04-14,2024-06-17,67,NA,NA,NA,NA,0
+4789,"Idaho Severe Storm, Flooding, Landslides, and Mudslides",ID,Flood,ifld,2024-04-14,2024-04-15,2024-06-10,57,NA,NA,NA,NA,0
+4787,"West Virginia Severe Storms, Flooding, Landslides, and Mudslides",WV,Flood,ifld,2024-04-11,2024-04-12,2024-05-24,43,700,409,3586953.2,NA,0
+4785,Maine Severe Winter Storm,ME,Winter Storm,cold,2024-04-03,2024-04-05,2024-05-24,51,NA,NA,NA,NA,0
+4781,"Texas Severe Storms, Straight-Line Winds, Tornadoes, and Flooding",TX,Flood,ifld,2024-04-26,2024-06-05,2024-05-17,21,269538,101338,313765373.6,468829000,0
+4780,Massachusetts Severe Storms and Flooding,MA,Flood,ifld,2023-09-11,2023-09-13,2024-05-15,247,1421,1093,7670256.32,7954000,0
+4779,Iowa Severe Storms and Tornadoes,IA,Tornado,trnd,2024-04-26,2024-04-27,2024-05-14,18,1111,375,1191262.87,NA,0
+4778,"Nebraska Severe Storms, Straight-Line Winds, and Tornadoes",NE,Tornado,trnd,2024-04-25,2024-04-27,2024-05-03,8,958,286,1002445.94,NA,0
+4777,Ohio Tornadoes,OH,Tornado,trnd,2024-03-14,2024-03-14,2024-05-02,49,1346,481,3747420.82,14116000,0
+4776,"Oklahoma Severe Storms, Straight-Line Winds, Tornadoes, and Flooding",OK,Tornado,trnd,2024-04-25,2024-05-09,2024-04-30,5,3233,1568,10930788.8,19702500,0
+4774,Kansas Severe Winter Storm,KS,Winter Storm,cold,2024-01-08,2024-01-16,2024-04-28,111,NA,NA,NA,NA,0
+4760,North Dakota Severe Winter Storm and Straight-Line Winds,ND,Winter Storm,cold,2023-12-25,2023-12-27,2024-02-15,52,NA,NA,NA,NA,0
+4759,Washington Wildfires,WA,Fire,wfir,2023-08-18,2023-08-25,2024-02-15,181,580,176,3605489.02,44152000,0
+4758,California Severe Storm and Flooding,CA,Flood,ifld,2024-01-21,2024-01-23,2024-02-19,29,7658,3243,27810551.83,138865667,0
+4757,"Michigan Severe Storms, Tornadoes, and Flooding",MI,Flood,ifld,2023-08-24,2023-08-26,2024-02-08,168,147185,116805,439315445,460816000,0
+4756,"West Virginia Severe Storms, Flooding, Landslides, and Mudslides",WV,Flood,ifld,2023-08-28,2023-08-30,2024-01-30,155,615,326,3372753.83,NA,0
+4755,New York Severe Storm and Flooding,NY,Flood,ifld,2023-09-28,2023-09-30,2024-01-30,124,NA,NA,NA,NA,0
+4752,Utah Flooding,UT,Flood,ifld,2023-05-01,2023-05-27,2023-12-23,236,NA,NA,NA,NA,0
+4750,California Tropical Storm Hilary,CA,Hurricane,hrcn,2023-08-19,2023-08-21,2023-11-21,94,NA,NA,NA,NA,0
+4749,Illinois Severe Storms and Flooding,IL,Flood,ifld,2023-09-17,2023-09-18,2023-11-20,64,23537,16395,63878684.58,255591333,0
+4746,California Tropical Storm Hilary,CA,Tropical Storm,hrcn,2023-08-19,2023-08-21,2023-10-18,60,NA,NA,NA,NA,0
+4745,Montana Flooding,MT,Flood,ifld,2023-06-01,2023-06-08,2023-10-11,132,NA,NA,NA,NA,0
+4744,Vermont Severe Storms and Flooding,VT,Flood,ifld,2023-08-03,2023-08-05,2023-10-06,64,NA,NA,NA,NA,0
+4743,California Tropical Storm Hilary,CA,Hurricane,hrcn,2023-08-19,2023-08-21,2023-09-27,39,NA,NA,NA,NA,0
+4740,New Hampshire Severe Storms and Flooding,NH,Flood,ifld,2023-07-09,2023-07-17,2023-09-14,67,NA,NA,NA,NA,0
+4739,Wyoming Flooding,WY,Flood,ifld,2023-06-15,2023-06-15,2023-09-11,88,NA,NA,NA,NA,0
+4738,Georgia Hurricane Idalia,GA,Hurricane,hrcn,2023-08-30,2023-08-30,2023-09-07,8,10015,1378,5038651.75,88575333,0
+4737,Maine Severe Storm and Flooding,ME,Flood,ifld,2023-06-26,2023-06-26,2023-09-06,72,NA,NA,NA,NA,0
+4736,Maine Severe Storm and Flooding,ME,Flood,ifld,2023-06-29,2023-06-29,2023-09-05,68,NA,NA,NA,NA,0
+4734,Florida Hurricane Idalia,FL,Hurricane,hrcn,2023-08-27,2023-09-04,2023-08-31,4,73579,36066,85053956.55,731516467,0
+4732,Iowa Flooding,IA,Flood,ifld,2023-04-24,2023-05-13,2023-08-25,123,NA,NA,NA,NA,0
+4731,"Colorado Severe Storms, Flooding, and Tornadoes",CO,Flood,ifld,2023-06-08,2023-06-23,2023-08-25,78,NA,NA,NA,NA,0
+4730,Alaska Flooding,AK,Flood,ifld,2023-05-12,2023-06-03,2023-08-23,103,574,409,3489813.15,9338000,0
+4726,Montana Flooding,MT,Flood,ifld,2023-04-10,2023-04-26,2023-08-12,124,NA,NA,NA,NA,0
+4724,Hawaii Wildfires and High Winds,HI,Fire,wfir,2023-08-08,2023-09-30,2023-08-10,2,17528,7160,72516761.01,1639381000,0
+4722,Minnesota Severe Storms and Flooding,MN,Flood,ifld,2023-04-11,2023-04-30,2023-07-19,99,NA,NA,NA,NA,0
+4720,"Vermont Severe Storms, Flooding, Landslides, and Mudslides",VT,Flood,ifld,2023-07-07,2023-07-21,2023-07-14,7,6149,3616,26216352.56,67845000,0
+4719,Maine Severe Storm and Flooding,ME,Flood,ifld,2023-04-30,2023-05-01,2023-07-06,67,NA,NA,NA,NA,0
+4718,South Dakota Flooding,SD,Flood,ifld,2023-04-09,2023-05-05,2023-07-06,88,NA,NA,NA,NA,0
+4717,North Dakota Flooding,ND,Flood,ifld,2023-04-10,2023-05-06,2023-07-05,86,NA,NA,NA,NA,0
+4716,Northern Mariana Islands Typhoon Mawar,MP,Tropical Storm,hrcn,2023-05-22,2023-05-29,2023-06-02,11,NA,NA,NA,NA,0
+4715,Guam Typhoon Mawar,GU,Hurricane,hrcn,2023-05-22,2023-05-29,2023-05-25,3,29586,19934,71255741.47,500825000,0
+4711,"Kentucky Severe Storms, Straight-Line Winds, Flooding, Landslides, and Mudslides",KY,Flood,ifld,2023-02-15,2023-02-20,2023-05-09,83,NA,NA,NA,NA,0
+4709,"Florida Severe Storms, Tornadoes, and Flooding",FL,Flood,ifld,2023-04-12,2023-04-14,2023-04-27,15,20679,9644,38943360.51,117273000,0
+4708,"Nevada Severe Winter Storms, Flooding, Landslides, and Mudslides",NV,Flood,ifld,2023-03-08,2023-03-19,2023-04-27,50,NA,NA,NA,NA,0
+4707,California Severe Winter Storms and Mudslides,CA,Winter Storm,cold,2023-02-14,2023-03-05,2023-04-25,70,533,255,2065723.13,138865667,0
+4706,"Oklahoma Severe Storms, Straight-Line Winds, and Tornadoes",OK,Tornado,trnd,2023-04-19,2023-04-20,2023-04-24,5,2190,462,3047242.46,19702500,0
+4705,Texas Severe Winter Storm,TX,Winter Storm,cold,2023-01-30,2023-02-02,2023-04-21,81,NA,NA,NA,NA,0
+4700,Arkansas Severe Winter Storm,AR,Winter Storm,cold,2023-01-30,2023-02-02,2023-04-04,64,NA,NA,NA,NA,0
+4694,New York Severe Winter Storm and Snowstorm,NY,Snowstorm,cold,2022-12-23,2022-12-28,2023-03-15,82,NA,NA,NA,NA,0
+4692,California Earthquake,CA,Earthquake,erqk,2022-12-20,2023-01-01,2023-03-08,78,NA,NA,NA,NA,0
+4691,Tennessee Severe Winter Storm,TN,Winter Storm,cold,2022-12-22,2022-12-27,2023-03-08,76,NA,NA,NA,NA,0
+4689,South Dakota Severe Winter Storms and Snowstorm,SD,Winter Storm,cold,2022-12-12,2022-12-25,2023-02-27,77,NA,NA,NA,NA,0
+4688,South Dakota Severe Winter Storms and Snowstorm,SD,Winter Storm,cold,2022-12-12,2022-12-25,2023-02-20,70,NA,NA,NA,NA,0
+4687,South Dakota Severe Winter Storms and Snowstorm,SD,Winter Storm,cold,2022-12-12,2022-12-25,2023-02-20,70,NA,NA,NA,NA,0
+4686,"North Dakota Severe Winter Storm, Snowstorm, and Straight-Line Winds",ND,Snowstorm,cold,2022-11-09,2022-11-11,2023-02-05,88,NA,NA,NA,NA,0
+4683,"California Severe Winter Storms, Flooding, Landslides, and Mudslides",CA,Flood,ifld,2022-12-27,2023-01-31,2023-01-14,18,25094,8439,61193585.05,115022000,0
+4681,Arizona Flooding,AZ,Flood,ifld,2022-10-01,2022-10-02,2022-12-30,90,NA,NA,NA,NA,0
+4680,Florida Hurricane Nicole,FL,Hurricane,hrcn,2022-11-07,2022-11-30,2022-12-13,36,6912,1953,7016325.08,NA,0
+4678,"West Virginia Severe Storms, Flooding, Landslides, and Mudslides",WV,Flood,ifld,2022-07-12,2022-07-13,2022-11-28,139,NA,NA,NA,NA,0
+4677,South Carolina Hurricane Ian,SC,Hurricane,hrcn,2022-09-25,2022-10-04,2022-11-21,57,7149,1361,3383846.2,NA,0
+4676,Illinois Severe Storm and Flooding,IL,Flood,ifld,2022-07-25,2022-07-28,2022-10-14,81,8928,6123,27888571.94,30027000,0
+4675,Florida Hurricane Ian - Seminole Tribe of Florida,FL,Hurricane,hrcn,2022-09-23,2022-11-04,2022-09-30,7,10504,9,38434.87,NA,810600
+4673,Florida Hurricane Ian,FL,Hurricane,hrcn,2022-09-23,2022-11-04,2022-09-29,6,911719,387136,1150349836,2768662000,1762710647
+4671,Puerto Rico Hurricane Fiona,PR,Hurricane,hrcn,2022-09-17,2022-09-21,2022-09-21,4,1239103,741075,649161343.7,83156000,101809426
+4667,Alaska Flooding,AK,Flood,ifld,2022-05-08,2022-05-11,2022-08-26,110,NA,NA,NA,NA,0
+4665,Missouri Severe Storms and Flooding,MO,Flood,ifld,2022-07-25,2022-07-28,2022-08-08,14,27242,14020,51843126.07,82259000,35194732
+4663,"Kentucky Severe Storms, Flooding, Landslides, and Mudslides",KY,Flood,ifld,2022-07-26,2022-08-11,2022-07-29,3,16037,8776,110565669,297994000,58575204
+4659,"Minnesota Severe Storms, Straight-Line Winds, and Flooding",MN,Flood,ifld,2022-04-22,2022-06-15,2022-07-13,82,NA,NA,NA,NA,0
+4655,Montana Severe Storm and Flooding,MT,Flood,ifld,2022-06-10,2022-07-05,2022-06-16,6,862,330,3680647.89,NA,14165900
+4654,Kansas Severe Winter Storms and Straight-Line Winds,KS,Snowstorm,cold,2022-03-17,2022-03-22,2022-05-25,69,NA,NA,NA,NA,0
+4653,Rhode Island Severe Winter Storm and Snowstorm,RI,Snowstorm,cold,2022-01-28,2022-01-29,2022-05-12,104,NA,NA,NA,NA,0
+4652,"New Mexico Wildfires, Straight-Line Winds, Flooding, Mudflows, and Debris Flows",NM,Fire,wfir,2022-04-05,2022-07-23,2022-05-04,29,4285,1384,7656047.59,4131000,8074200
+4651,Massachusetts Severe Winter Storm and Snowstorm,MA,Snowstorm,cold,2022-01-28,2022-01-29,2022-04-18,80,NA,NA,NA,NA,0
+4650,"Washington Severe Winter Storms, Snowstorms, Straight-Line Winds, Floodin",WA,Flood,ifld,2021-12-26,2022-01-15,2022-03-29,93,NA,NA,NA,NA,0
+4649,"Puerto Rico Severe Storm, Flooding, and Landslides",PR,Flood,ifld,2022-02-04,2022-02-06,2022-03-29,53,1065,502,1573608.91,83156000,2484500
+4647,Maine Severe Storm and Flooding,ME,Coastal Storm,hrcn,2021-10-30,2021-10-31,2022-03-15,136,NA,NA,NA,NA,0
+4637,"Tennessee Severe Storms, Straight-Line Winds, and Tornadoes",TN,Tornado,trnd,2021-12-10,2021-12-11,2022-01-14,35,1684,195,1308764.73,NA,8061800
+4635,"Washington Severe Storms, Straight-Line Winds, Flooding, Landslides, and Mudslides",WA,Flood,ifld,2021-11-05,2021-12-02,2022-01-05,61,1952,1119,7529754.72,30823000,12547800
+4634,Colorado Wildfires and Straight-Line Winds,CO,Fire,wfir,2021-12-30,2022-01-07,2021-12-31,1,3205,948,2134406.55,12261000,107646100
+4633,Arkansas Severe Storms and Tornadoes,AR,Tornado,trnd,2021-12-10,2021-12-11,2021-12-23,13,594,138,935304.83,NA,3485500
+4631,Washington Wildfires,WA,Fire,wfir,2021-07-12,2021-08-08,2021-12-21,162,NA,NA,NA,NA,0
+4630,"Kentucky Severe Storms, Straight-Line Winds, Flooding, and Tornadoes",KY,Tornado,trnd,2021-12-10,2021-12-11,2021-12-12,2,14988,2362,16068225.57,61968000,59850375
+4629,Connecticut Remnants of Hurricane Ida,CT,Hurricane,hrcn,2021-09-01,2021-09-02,2021-10-30,59,2588,1551,8908167.94,NA,15437400
+4628,"Virginia Flooding, Landslides, and Mudslides",VA,Flood,ifld,2021-08-30,2021-08-31,2021-10-26,57,NA,NA,NA,NA,0
+4627,Delaware Remnants of Hurricane Ida,DE,Hurricane,hrcn,2021-09-01,2021-09-07,2021-10-24,53,NA,NA,NA,NA,0
+4626,Mississippi Hurricane Ida,MS,Hurricane,hrcn,2021-08-28,2021-09-01,2021-10-22,55,7519,2908,10843005.5,13900000,6305000
+4625,New York Remnants of Tropical Storm Fred,NY,Hurricane,hrcn,2021-08-18,2021-08-19,2021-10-08,51,NA,NA,NA,NA,0
+4624,New Hampshire Severe Storm and Flooding,NH,Flood,ifld,2021-07-29,2021-08-02,2021-10-04,67,NA,NA,NA,NA,0
+4623,Montana Richard Spring Fire,MT,Fire,wfir,2021-08-08,2021-08-20,2021-09-30,53,NA,NA,NA,NA,0
+4621,Vermont Severe Storm and Flooding,VT,Flood,ifld,2021-07-29,2021-07-30,2021-09-29,62,NA,NA,NA,NA,0
+4620,Arizona Severe Storms and Flooding,AZ,Flood,ifld,2021-07-22,2021-07-24,2021-09-13,53,NA,NA,NA,NA,0
+4619,California Wildfires,CA,Fire,wfir,2021-08-14,2021-10-21,2021-09-12,29,NA,NA,NA,NA,0
+4618,Pennsylvania Remnants of Hurricane Ida,PA,Hurricane,hrcn,2021-08-31,2021-09-05,2021-09-10,10,78524,43199,128701993.1,201486000,11419900
+4617,North Carolina Remnants of Tropical Storm Fred,NC,Hurricane,hrcn,2021-08-16,2021-08-18,2021-09-08,23,2604,808,5097305.71,13186000,994300
+4615,New York Remnants of Hurricane Ida,NY,Hurricane,hrcn,2021-09-01,2021-09-03,2021-09-05,4,88722,41387,224574470.3,379045000,24757050
+4614,New Jersey Remnants of Hurricane Ida,NJ,Hurricane,hrcn,2021-09-01,2021-09-03,2021-09-05,4,84642,45019,255476134.7,377575000,32316260
+4611,Louisiana Hurricane Ida,LA,Hurricane,hrcn,2021-08-26,2021-09-03,2021-08-29,3,804967,564764,1241644160,1051924000,115028850
+4610,California Wildfires,CA,Fire,wfir,2021-07-14,2021-10-25,2021-08-24,41,1997,447,4948930.85,24408000,8359300
+4609,Tennessee Severe Storm and Flooding,TN,Flood,ifld,2021-08-21,2021-08-21,2021-08-23,2,2502,955,8138893.57,42005000,14823700
+4606,"Louisiana Severe Storms, Tornadoes, and Flooding",LA,Flood,ifld,2021-05-17,2021-05-21,2021-06-02,16,6420,2503,14090724.77,1077428000,21695250
+4605,West Virginia Severe Storms and Flooding,WV,Flood,ifld,2021-02-27,2021-03-04,2021-05-20,82,674,262,2550083.38,NA,1708050
+4604,"Hawaii Severe Storms, Flooding, and Landslides",HI,Flood,ifld,2021-03-08,2021-03-18,2021-05-13,66,NA,NA,NA,NA,209100
+4603,West Virginia Severe Winter Storms,WV,Severe Ice Storm,cold,2021-02-10,2021-02-16,2021-05-13,92,NA,NA,NA,NA,0
+4602,Virginia Severe Winter Storms,VA,Severe Ice Storm,cold,2021-02-11,2021-02-13,2021-05-10,88,NA,NA,NA,NA,0
+4601,"Tennessee Severe Storms, Tornadoes, and Flooding",TN,Tornado,trnd,2021-03-25,2021-04-03,2021-05-08,44,1175,417,1962203.12,8518000,6344400
+4598,Mississippi Severe Winter Storms,MS,Severe Ice Storm,cold,2021-02-11,2021-02-19,2021-05-04,82,NA,NA,NA,NA,0
+4597,New Jersey Severe Winter Storm and Snowstorm,NJ,Snowstorm,cold,2021-01-31,2021-02-02,2021-04-28,87,NA,NA,NA,NA,0
+4595,"Kentucky Severe, Storms, Flooding, Landslides, and Mudslides",KY,Flood,ifld,2021-02-27,2021-03-14,2021-04-23,55,3309,1336,10038254.14,61968000,8397400
+4594,Tennessee Severe Winter Storms,TN,Severe Ice Storm,cold,2021-02-11,2021-02-19,2021-04-21,69,NA,NA,NA,NA,0
+4592,"Kentucky Severe Winter Storms, Landslides, and Mudslides",KY,Severe Ice Storm,cold,2021-02-08,2021-02-19,2021-03-31,51,NA,NA,NA,NA,0
+4590,Louisiana Severe Winter Storms,LA,Severe Ice Storm,cold,2021-02-11,2021-02-19,2021-03-09,26,11401,3052,8208404.49,NA,4225730
+4587,Oklahoma Severe Winter Storms,OK,Severe Ice Storm,cold,2021-02-08,2021-02-20,2021-02-24,16,6257,1205,3433087.72,NA,2105300
+4586,Texas Severe Winter Storms,TX,Severe Ice Storm,cold,2021-02-11,2021-02-21,2021-02-19,8,409241,60331,202979211.1,161599000,174543635
+4584,Washington Wildfires and Straight-Line Winds,WA,Fire,wfir,2020-09-01,2020-09-19,2021-02-04,156,NA,NA,NA,NA,0
+4583,Maryland Tropical Storm Isaias,MD,Hurricane,hrcn,2020-08-03,2020-08-04,2021-02-04,185,NA,NA,NA,NA,0
+4581,Colorado Wildfires,CO,Fire,wfir,2020-09-06,2020-11-05,2021-01-15,131,NA,NA,NA,NA,0
+4580,Connecticut Tropical Storm Isaias,CT,Hurricane,hrcn,2020-08-04,2020-08-04,2021-01-12,161,NA,NA,NA,NA,0
+4579,Georgia Tropical Storm Zeta,GA,Hurricane,hrcn,2020-10-29,2020-10-29,2021-01-12,75,NA,NA,NA,NA,0
+4577,Louisiana Hurricane Zeta,LA,Hurricane,hrcn,2020-10-26,2020-10-29,2021-01-12,78,15815,3908,13555380.43,NA,15528770
+4576,Mississippi Hurricane Zeta,MS,Hurricane,hrcn,2020-10-28,2020-10-29,2020-12-31,64,17259,5393,21230957.65,36684000,32693460
+4575,Oklahoma Severe Winter Storm,OK,Severe Ice Storm,cold,2020-10-26,2020-10-29,2020-12-21,56,NA,NA,NA,NA,0
+4574,New Jersey Tropical Storm Isaias,NJ,Hurricane,hrcn,2020-08-04,2020-08-04,2020-12-11,129,NA,NA,NA,NA,0
+4573,Alabama Hurricane Zeta,AL,Hurricane,hrcn,2020-10-28,2020-10-29,2020-12-10,43,21093,8941,30416884.58,250626000,8889230
+4572,Texas Hurricane Laura,TX,Hurricane,hrcn,2020-08-23,2020-08-27,2020-12-09,108,NA,NA,NA,NA,42800
+4571,Puerto Rico Severe Storm and Flooding,PR,Flood,ifld,2020-09-13,2020-09-13,2020-11-05,53,176,83,346304.76,NA,160000
+4570,Louisiana Hurricane Delta,LA,Hurricane,hrcn,2020-10-06,2020-10-10,2020-10-16,10,43672,11527,46857016.39,525133500,50876195
+4569,California Wildfires,CA,Fire,wfir,2020-09-04,2020-11-17,2020-10-16,42,8688,362,5611101.61,115601500,18865700
+4568,North Carolina Hurricane Isaias,NC,Hurricane,hrcn,2020-07-31,2020-08-04,2020-10-14,75,NA,NA,NA,NA,0
+4567,New York Tropical Storm Isaias,NY,Hurricane,hrcn,2020-08-04,2020-08-04,2020-10-02,59,NA,NA,NA,NA,0
+4566,Delaware Tropical Storm Isaias,DE,Hurricane,hrcn,2020-08-04,2020-08-07,2020-10-02,59,NA,NA,NA,NA,0
+4564,Florida Hurricane Sally,FL,Hurricane,hrcn,2020-09-14,2020-09-28,2020-09-23,9,33416,8558,37688066.27,187383000,90109588
+4563,Alabama Hurricane Sally,AL,Hurricane,hrcn,2020-09-14,2020-09-16,2020-09-20,6,74098,22779,96549405.07,250626000,147632212
+4562,Oregon Wildfires and Straight-Line Winds,OR,Fire,wfir,2020-09-07,2020-11-03,2020-09-15,8,24038,3255,39027707.79,422286000,63580900
+4560,Puerto Rico Hurricane Isaias,PR,Hurricane,hrcn,2020-07-29,2020-07-31,2020-09-09,42,850,309,1326459.25,92313000,1689700
+4559,Louisiana Hurricane Laura,LA,Hurricane,hrcn,2020-08-22,2020-08-27,2020-08-28,6,216710,76112,242730638.9,525133500,613706060
+4558,California Wildfires,CA,Fire,wfir,2020-08-14,2020-09-26,2020-08-22,8,21723,2911,23331578.62,115601500,63678695
+4556,Arkansas Severe Storms and Straight-Line Winds,AR,Tornado,trnd,2020-04-12,2020-04-12,2020-07-10,89,NA,NA,NA,NA,0
+4553,North Dakota Flooding,ND,Flood,ifld,2020-04-01,2020-04-25,2020-07-09,99,NA,NA,NA,NA,0
+4548,Utah Earthquake and Aftershocks,UT,Earthquake,erqk,2020-03-18,2020-04-17,2020-07-09,113,1065,285,1089134.7,NA,2325900
+4547,Michigan Severe Storms and Flooding,MI,Dam/Levee Break,ifld,2020-05-16,2020-05-22,2020-07-09,54,5235,2767,30598662.86,59898000,40327445
+4544,"Arkansas Severe Storms, Tornadoes, and Straight-Line Winds",AR,Tornado,trnd,2020-03-28,2020-03-28,2020-05-08,41,NA,NA,NA,NA,0
+4539,"Washington Severe Storms, Flooding, Landslides, and Mudslides",WA,Flood,ifld,2020-01-20,2020-02-10,2020-04-23,94,NA,NA,NA,NA,0
+4519,"Oregon Severe Storms, Flooding, Landslides, and Mudslides",OR,Flood,ifld,2020-02-05,2020-02-09,2020-04-03,58,299,165,2242253.35,NA,1779920
+4477,Wisconsin Severe Winter Storm and Flooding,WI,Flood,ifld,2020-01-10,2020-01-12,2020-03-11,61,NA,NA,NA,NA,0
+4476,"Tennessee Severe Storms, Tornadoes, Straight-Line Winds, and Flooding",TN,Tornado,trnd,2020-03-03,2020-03-03,2020-03-05,2,5445,789,2930471.37,21370000,17260100
+4475,North Dakota Flooding,ND,Flood,ifld,2019-10-09,2019-10-26,2020-01-21,104,NA,NA,NA,NA,0
+4473,Puerto Rico Earthquakes,PR,Earthquake,erqk,2019-12-28,2020-07-03,2020-01-16,19,40237,14239,76827201.61,128737000,52508300
+4468,Florida Hurricane Dorian,FL,Hurricane,hrcn,2019-08-28,2019-09-09,2019-10-21,54,NA,NA,NA,NA,0
+4466,Texas Tropical Storm Imelda,TX,Flood,ifld,2019-09-17,2019-09-23,2019-10-04,17,25981,11222,69599384.85,113755000,79653190
+4465,North Carolina Hurricane Dorian,NC,Hurricane,hrcn,2019-09-01,2019-09-09,2019-10-04,33,NA,NA,NA,NA,0
+4464,South Carolina Hurricane Dorian,SC,Hurricane,hrcn,2019-08-31,2019-09-06,2019-09-30,30,NA,NA,NA,NA,0
+4463,South Dakota Severe Storms and Flooding,SD,Flood,ifld,2019-05-21,2019-06-07,2019-09-23,125,NA,NA,NA,NA,0
+4462,Louisiana Flooding,LA,Flood,ifld,2019-05-10,2019-07-24,2019-09-19,132,NA,NA,NA,NA,0
+4461,Illinois Severe Storms and Flooding,IL,Flood,ifld,2019-02-24,2019-07-03,2019-09-19,207,NA,NA,NA,NA,0
+4460,"Arkansas Severe Storms, Straight-Line Winds, Tornadoes, and Flooding",AR,Flood,ifld,2019-06-23,2019-06-24,2019-09-13,82,NA,NA,NA,NA,0
+4459,"Wisconsin Severe Storms, Tornadoes, Straight-Line Winds, and Flooding",WI,Flood,ifld,2019-07-18,2019-07-20,2019-08-27,40,NA,NA,NA,NA,110600
+4458,Louisiana Hurricane Barry,LA,Hurricane,hrcn,2019-07-10,2019-07-15,2019-08-27,48,NA,NA,NA,NA,0
+4455,"West Virginia Severe Storms, Flooding, Landslides, and Mudslides",WV,Flood,ifld,2019-06-29,2019-06-30,2019-08-02,34,NA,NA,NA,NA,0
+4454,Texas Severe Storms and Flooding,TX,Flood,ifld,2019-06-24,2019-06-25,2019-07-17,23,5809,2400,12935602.31,113755000,790200
+4452,"Oregon Severe Storms, Flooding, Landslides, and Mudslides",OR,Flood,ifld,2019-04-06,2019-04-21,2019-07-09,94,NA,NA,NA,NA,0
+4447,"Ohio Severe Storms, Straight-Line Winds, Tornadoes, Flooding, Landslides, and Mudslide",OH,Tornado,trnd,2019-05-27,2019-05-29,2019-06-18,22,6551,1646,5078955.35,12305000,5044000
+4446,Nebraska Severe Storms and Flooding,NE,Flood,ifld,2019-03-13,2019-04-01,2019-06-17,96,NA,NA,NA,NA,0
+4445,Vermont Severe Storms and Flooding,VT,Flood,ifld,2019-04-15,2019-04-15,2019-06-14,60,NA,NA,NA,NA,0
+4444,North Dakota Flooding,ND,Flood,ifld,2019-03-21,2019-04-28,2019-06-12,83,NA,NA,NA,NA,0
+4443,"Idaho Severe Storms, Flooding, Landslides, and Mudslides",ID,Flood,ifld,2019-04-07,2019-04-13,2019-06-12,66,NA,NA,NA,NA,0
+4442,"Minnesota Severe Winter Storm, Straight-Line Winds, and Flooding",MN,Flood,ifld,2019-03-12,2019-04-28,2019-06-12,92,NA,NA,NA,NA,0
+4441,Arkansas Severe Storms and Flooding,AR,Flood,ifld,2019-05-21,2019-06-14,2019-06-08,18,1807,925,9053665.36,8940000,917500
+4440,"South Dakota Severe Winter Storm, Snowstorm, and Flooding",SD,Flood,ifld,2019-03-13,2019-04-26,2019-06-07,86,2025,919,2154577.84,NA,512600
+4437,Montana Flooding,MT,Flood,ifld,2019-03-20,2019-04-10,2019-05-24,65,NA,NA,NA,NA,0
+4435,"Missouri Severe Storms, Straight-Line Winds, and Flooding",MO,Flood,ifld,2019-03-11,2019-04-16,2019-05-20,70,NA,NA,NA,NA,0
+4430,Iowa Severe Storms and Flooding,IA,Flood,ifld,2019-03-13,2019-04-01,2019-04-29,47,NA,NA,NA,NA,0
+4427,"Tennessee Severe Storms, Flooding, Landslides, and Mudslides",TN,Flood,ifld,2019-02-19,2019-03-30,2019-04-17,57,NA,NA,NA,NA,0
+4424,"Ohio Severe Storms, Flooding, and Landslides",OH,Flood,ifld,2019-02-05,2019-02-13,2019-04-08,62,NA,NA,NA,NA,0
+4421,Iowa Severe Storms and Flooding,IA,Flood,ifld,2019-03-12,2019-06-15,2019-03-23,11,2539,1735,15339113.18,96741000,5597600
+4420,"Nebraska Severe Winter Storm, Straight-Line Winds, and Flooding",NE,Flood,ifld,2019-03-09,2019-07-14,2019-03-21,12,6877,3428,27279186.25,108938000,11227800
+4419,"Alabama Severe Storms, Straight-Line Winds, and Tornadoes",AL,Tornado,trnd,2019-03-03,2019-03-03,2019-03-05,2,698,136,1297359.78,NA,13200
+4416,Texas Severe Storms and Flooding,TX,Flood,ifld,2018-09-10,2018-11-02,2019-02-25,168,NA,NA,NA,NA,0
+4414,Minnesota Severe Storms and Flooding,MN,Flood,ifld,2018-10-09,2018-10-11,2019-02-01,115,NA,NA,NA,NA,0
+4413,Alaska Earthquake,AK,Earthquake,erqk,2018-11-30,2018-11-30,2019-01-31,62,10447,4356,28176282.28,38144000,15470000
+4412,North Carolina Tropical Storm Michael,NC,Hurricane,hrcn,2018-10-10,2018-10-12,2019-01-31,113,NA,NA,NA,NA,0
+4411,Virginia Tropical Storm Michael,VA,Hurricane,hrcn,2018-10-09,2018-10-16,2018-12-18,70,NA,NA,NA,NA,0
+4407,California Wildfires,CA,Fire,wfir,2018-11-08,2018-11-25,2018-11-12,4,27057,8042,91005713.68,541153000,66086980
+4406,Alabama Hurricane Michael,AL,Hurricane,hrcn,2018-10-10,2018-10-13,2018-11-05,26,NA,NA,NA,NA,0
+4405,Montana Flooding,MT,Flood,ifld,2018-05-01,2018-06-10,2018-10-31,183,NA,NA,NA,NA,0
+4402,"Wisconsin Severe Storms, Tornadoes, Straight-Line Winds, Flooding, and Landslides",WI,Flood,ifld,2018-08-17,2018-09-14,2018-10-18,62,3029,2040,8902520.27,16335000,2579800
+4401,Virginia Hurricane Florence,VA,Hurricane,hrcn,2018-09-08,2018-09-21,2018-10-15,37,NA,NA,NA,NA,0
+4400,Georgia Hurricane Michael,GA,Hurricane,hrcn,2018-10-09,2018-10-23,2018-10-14,5,35866,5081,12581999.88,44506000,86332000
+4399,Florida Hurricane Michael,FL,Hurricane,hrcn,2018-10-07,2018-10-19,2018-10-11,4,101879,31350,149572302.3,782479000,541187500
+4397,New York Severe Storms and Flooding,NY,Flood,ifld,2018-08-13,2018-08-15,2018-10-01,49,NA,NA,NA,NA,0
+4395,Hawaii Hurricane Lane,HI,Hurricane,hrcn,2018-08-22,2018-08-29,2018-09-27,36,NA,NA,NA,NA,0
+4394,South Carolina Hurricane Florence,SC,Hurricane,hrcn,2018-09-08,2018-10-08,2018-09-16,8,16241,5175,24523834.2,76673000,11202100
+4393,North Carolina Hurricane Florence,NC,Hurricane,hrcn,2018-09-07,2018-09-29,2018-09-14,7,138111,34669,133951635.6,577263000,134011700
+4390,"Minnesota Severe Storms, Tornadoes, Straight-Line Winds, and Flooding",MN,Flood,ifld,2018-06-15,2018-07-12,2018-09-05,82,NA,NA,NA,NA,0
+4389,"Arizona Severe Storms, Flooding, and Landslides",AZ,Flood,ifld,2018-07-11,2018-07-12,2018-08-31,51,NA,NA,NA,NA,0
+4388,Montana Flooding,MT,Flood,ifld,2018-04-12,2018-05-06,2018-08-30,140,NA,NA,NA,NA,0
+4385,"Connecticut Severe Storms, Tornadoes, and Straight-Line Winds",CT,Tornado,trnd,2018-05-15,2018-05-15,2018-08-20,97,NA,NA,NA,NA,0
+4384,Washington Flooding,WA,Flood,ifld,2018-05-05,2018-05-28,2018-08-17,104,NA,NA,NA,NA,0
+4383,"Wisconsin Severe Storms, Straight-Line Winds, and Flooding",WI,Flood,ifld,2018-06-15,2018-06-19,2018-08-10,56,NA,NA,NA,NA,0
+4382,California Wildfires and High Winds,CA,Fire,wfir,2018-07-23,2018-09-19,2018-08-04,12,4282,500,8109589.03,541153000,765400
+4381,"Michigan Severe Storms, Flooding, Landslides, and Mudslides",MI,Flood,ifld,2018-06-16,2018-06-18,2018-08-02,47,NA,NA,NA,NA,0
+4379,Massachusetts Severe Winter Storm and Snowstorm,MA,Snowstorm,cold,2018-03-13,2018-03-14,2018-07-19,128,NA,NA,NA,NA,0
+4377,Texas Severe Storms and Flooding,TX,Flood,ifld,2018-06-19,2018-07-13,2018-07-06,17,11738,5117,30651039.6,77565000,738900
+4376,Maryland Severe Storm and Flooding,MD,Flood,ifld,2018-05-27,2018-05-28,2018-07-02,36,NA,NA,NA,NA,0
+4375,Nebraska Severe Winter Storm and Straight-Line Winds,NE,Snowstorm,cold,2018-04-13,2018-04-18,2018-06-29,77,NA,NA,NA,NA,0
+4373,Oklahoma Wildfires,OK,Fire,wfir,2018-04-11,2018-04-20,2018-06-25,75,NA,NA,NA,NA,0
+4371,New Hampshire Severe Winter Storm and Snowstorm,NH,Snowstorm,cold,2018-03-13,2018-03-14,2018-06-08,87,NA,NA,NA,NA,0
+4370,New Hampshire Severe Storm and Flooding,NH,Coastal Storm,hrcn,2018-03-02,2018-03-08,2018-06-08,98,NA,NA,NA,NA,0
+4367,Maine Severe Storm and Flooding,ME,Coastal Storm,hrcn,2018-03-02,2018-03-08,2018-05-30,89,NA,NA,NA,NA,0
+4365,"Hawaii Severe Storms, Flooding, Landslides, and Mudslides",HI,Flood,ifld,2018-04-13,2018-04-16,2018-05-08,25,714,252,1593486.18,9761000,1969400
+4363,Indiana Severe Storms and Flooding,IN,Flood,ifld,2018-02-14,2018-03-04,2018-05-04,79,2813,1165,3883630.08,NA,240400
+4361,"Kentucky Severe Storms, Tornadoes, Flooding, Landslides, and Mudslides",KY,Flood,ifld,2018-02-21,2018-03-21,2018-04-26,64,NA,NA,NA,NA,0
+4360,"Ohio Severe Storms, Landslides, and Mudslides",OH,Flood,ifld,2018-02-14,2018-02-25,2018-04-17,62,NA,NA,NA,NA,31200
+4358,"Kentucky Severe Storms, Flooding, Landslides, and Mudslides",KY,Flood,ifld,2018-02-09,2018-02-14,2018-04-12,62,NA,NA,NA,NA,0
+4357,American Samoa Tropical Storm Gita,AS,Hurricane,hrcn,2018-02-07,2018-02-12,2018-03-02,23,7798,6080,20543787.44,24509000,4360200
