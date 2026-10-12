@@ -4,25 +4,24 @@ This directory contains the raw and processed data used for this project. Below 
 
 ---
 
-## [persistent]
+## [Persistent]
 *Contains persistent driver data.*
 
-* **Data Source:** [Name of Source / API / Website / Department]
 * **Files:**
-  * `filename_1.csv` - Description of what this file contains.
-  * `filename_2.xlsx` - Description of what this file contains.
+  * `data/persistent/NRI_Table_Counties/nri_hazardrisk_county_2025.csv` - county level
 
 ---
 
-## [transient]
+## [Transient]
 *Contains transient driver data.*
 
-* **Data Source:** [Disaster Dollars Database]
 * **Files:**
-  * `disaster_dollar_database/ddd_national_2018-2024.csv` - Cleaned DDD data. See ddd-readme for more info
-  
+  * `disaster_dollar_database/ddd_national_2018-2024.csv` - state level
+  * `data/transient/fema_dds/fema_declarations_county_2018-2026.csv` - county level
+  * `data/transient/fema_ihp/fema_ihp_housing_county_2018-2026.csv` - county level
+  * `data/transient/ny_fed/nyfed_disasterloss_county_2018-2026.csv` - in gitignore, large file, county level
 ---
 
-## ⚙️ General Notes
+## General Notes
 * **Data Format:** Most tabular data is stored in `.csv` format using `UTF-8` encoding.
 * **Updates:** Look in subfolder readmes
