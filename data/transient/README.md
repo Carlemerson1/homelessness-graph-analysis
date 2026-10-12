@@ -9,12 +9,33 @@ This folder contains transient homelessness driver data. Documentation of change
 *Newest changes go at the top.*
 
 *   **[2026-10-12]** - **[Carl]**
+    *   *What changed:* Cleaned FEMA Disaster Declarations Summaries (v2) to one row per disaster × county.
+        *   Kept major disasters (`DR`) only, consistent with DDD; dropped emergency (`EM`) and fire management (`FM`).
+        *   Assigned hazards from `designatedIncidentTypes` (falling back to `incidentType`), so floods/tornadoes declared under a primary "Severe Storm" type are not lost. One `hz_*` flag per hazard, using NRI hazard codes.
+        *   `ia_declared` = `ihProgramDeclared | iaProgramDeclared` (FEMA's recommended definition of Individual Assistance).
+        *   Expanded "Statewide" designations to all counties in that state (county list from NRI); dropped tribal requests and rows without a county code.
+        *   Added `days_to_declaration` (incident start → declaration) as a response-speed measure.
+        *   Filtered on incident begin year 2018–2024, territories excluded.
+    *   *Affected files:* `dds_clean.R`, `fema_declarations_county_2018-2026.csv`
+
+*   **[2026-10-12]** - **[Carl]**
+    *   *What changes:* Added fema disaster declaration summary records
+        *   See https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2 for data dictionary
+    *   *Affected files:* `DisasterDeclarationSummaries.csv`
+
+*   **[2026-10-12]** - **[Carl]**
+    *   *What changed:* Cleaned NY Fed records
+        *   Built the event-type map from the actual unique values in the data. Excluded wind types (High/Strong/Thunderstorm Wind) to stay consistent with dropping NRI `SWND`.
+        *   Reassigned events to `hrcn` when they share an `episode_id` with a tropical system, since NOAA splits hurricane damage across flood, tornado and wind types.
+    *   *Affected files:* `ddd_clean.R`, `ny_fed_disasterloss_county_2018-2026.csv`
+
+*   **[2026-10-12]** - **[Carl]**
     *   *What changed:* Cleaned Disaster Dollar Database (DDD) disaster records.
         *   Filtered on `incident_start` year 2018–2024 (2018 = lead year), not `year`; fixed the earlier 2018–2026 range.
         *   Mapped incident types to NRI hazard codes (`hrcn`, `ifld`, `wfir`, `trnd`, `erqk`, `cold`) so DDD joins directly to NRI. Added Coastal Storm to `hrcn`.
         *   Dropped PA columns (PA funds government infrastructure, not households) and derived ratios (`ihp_eligibility_rate`, `ihp_average_award`), which get recomputed after aggregation.
         *   **Limitation:** DDD reports each disaster per state, not per county. County-level IHP will come from OpenFEMA Housing Assistance (Owners/Renters) data; DDD supplies event metadata, response speed and state-level CDBG-DR/SBA.
-    *   *Affected files:* `ddd_clean.R`, `ddd_disasteraid_state_2018-2024.csv`
+    *   *Affected files:* `ddd_clean.R`, `ddd_disasteraid_state_2018-2026.csv`
 
 *   **[2026-10-10]** - **[Carl]**
     *   *What changed:* [e.g., imported disaster dollar data for US 2018-2024, filtered out some disaster types & funding program data. Details in data dictionary.]
