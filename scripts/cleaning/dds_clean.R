@@ -42,8 +42,8 @@ dds <- d |>
   filter(designatedArea != "Statewide", !is.na(fipsCountyCode), fipsCountyCode != "000") |>
   mutate(stcofips = paste0(fipsStateCode, fipsCountyCode)) |>
   bind_rows(statewide) |>
-  transmute(femaDeclarationString, disasterNumber, stcofips, incidentType, declarationTitle,
-            incidentBeginDate, incidentEndDate, declarationDate,
+  transmute(femaDeclarationString, disasterNumber, state, designatedArea, stcofips, 
+            incidentType, declarationTitle, incidentBeginDate, incidentEndDate, declarationDate,
             days_to_declaration = as.integer(declarationDate - incidentBeginDate),
             ia_declared = ihProgramDeclared | iaProgramDeclared,
             pa_declared = paProgramDeclared,

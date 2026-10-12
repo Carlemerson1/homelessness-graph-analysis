@@ -9,6 +9,14 @@ This folder contains transient homelessness driver data. Documentation of change
 *Newest changes go at the top.*
 
 *   **[2026-10-12]** - **[Carl]**
+    *   *What changed:* Cleaned and merged FEMA IHP Housing Assistance (renters + owners) to one row per disaster × county.
+        *   Aggregated ZIP-level records to county; matched FEMA county names to FIPS using the cleaned declarations file (same naming per disaster). Updated `dds_clean.R` to keep `state` and `designatedArea` for this.
+        *   Kept only disasters in our cleaned declarations (DR, 2018–2024, our hazard set).
+        *   Kept housing assistance only (repair/replace + rental); dropped Other Needs Assistance, grant brackets and inspection detail.
+        *   Renter and owner severe-damage counts use different FEMA definitions (degree-of-damage rating vs. inspected $ > 30k), so they aren't summed.
+    *   *Affected files:* `dds_clean.R`, `ihp_clean.R`, `fema_ihp_housing_county_2018-2024.csv`
+
+*   **[2026-10-12]** - **[Carl]**
     *   *What changed:* Cleaned FEMA Disaster Declarations Summaries (v2) to one row per disaster × county.
         *   Kept major disasters (`DR`) only, consistent with DDD; dropped emergency (`EM`) and fire management (`FM`).
         *   Assigned hazards from `designatedIncidentTypes` (falling back to `incidentType`), so floods/tornadoes declared under a primary "Severe Storm" type are not lost. One `hz_*` flag per hazard, using NRI hazard codes.
