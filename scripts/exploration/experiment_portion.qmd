@@ -201,3 +201,49 @@ Z |> mutate(ak = str_starts(stcofips, "02")) |>
 ```
 
 All three feature sets yield a connected kNN graph from $k_c = 8$ onward, so for $k \ge 8$ the largest connected component is the full graph. At very small $k$ the exposure-only sets fragment heavily (146 and 133 components at $k = 2$, with the largest component holding under a third of nodes). Counties without housing or damage exposure differ only in cold-event frequency, so they lie along a nearly one-dimensional set in feature space, and sparse kNN graphs on such sets break into short chains. Adding the NRI baseline features ($d = 12$) spreads counties across more dimensions, and the graph is 91% connected already at $k = 2$. For $d = 12$, the single component remaining at $k = 4$ consists of 29 of Alaska's 30 boroughs and census areas. Alaska is separated almost entirely by its baseline hazard profile: near-zero expected tornado and inland flood losses (6.2 and 3.6 standard deviations below the national mean on the log scale) and elevated earthquake risk (+1.5 SD), so the graph recovers a distinct hazard region without any geographic input. The near-identical behavior of $d = 3$ and $d = 5$ indicates that the two additional features are largely redundant with housing assistance.
+
+## E-4: Degree and Local Clustering Coefficient Distributions
+
+```{r}
+#| label: e4-stats
+#| output: true
+g8 <- map(G, "16")  # k = 16 graphs (connected for all feature sets)
+
+# per-node degree and lcc (unweighted, combinatorial)
+stats <- imap_dfr(g8, \(g, set) tibble(set, degree = degree(g), cc = transitivity(g, type = "local")))
+
+stats |>
+  summarise(mean_deg = mean(degree), sd_deg = sd(degree), max_deg = max(degree),
+            mean_cc = mean(cc), sd_cc = sd(cc), .by = set) |>
+  mutate(global_cc = map_dbl(g8, transitivity, type = "global")) |>
+  knitr::kable(digits = 2, caption = "Degree and clustering summaries, k = 8.")
+```
+
+```{r}
+#| label: fig-e4-degree
+#| output: true
+#| fig-cap: "Degree distribution of the k = 16 graph (log count scale). Minimum degree is 8 by construction."
+#| fig-height: 3
+ggplot(stats, aes(degree)) +
+  geom_bar() +
+  facet_wrap(~set, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Degree", y = "Nodes (log scale)") +
+  theme_minimal()
+```
+
+```{r}
+#| label: fig-e4-cc
+#| output: true
+#| fig-cap: "Distribution of local clustering coefficients, k = 16."
+#| fig-height: 3
+ggplot(stats, aes(cc)) +
+  geom_histogram(bins = 40) +
+  facet_wrap(~set) +
+  labs(x = "Local clustering coefficient", y = "Nodes") +
+  theme_minimal()
+```
+
+We choose $k=16$, comfortably above the connectivity threshold $k_c = 8. Since edges are symmetrized by union, every node has degree at least 16; degree above that comes from being among other nodes' nearest neighbors. The degree distribution is therefore right-skewed; most nodes sit right above the minumum and the tails are very light, with $d=12$ having a notably heavier tail, consistent with "hubness" in higher dimensions, where a few nodes near the center of the data become nearest neighbords of many others.
+
+Local clustering coefficients are concentrated around a single mode, typical of kNN graphs on geometric data: a county's neighbors tend to be neighbors of each other, since closeness in feature space is approximately transitive. Clustering is lower for $d = 12$, as expected: in higher dimensions, two neighbors of the same node are less likely to be close to each other. The global clustering coefficient closely matches the mean local coefficient in every feature set, indicating that clustering is spread evenly across the graph rather than concentrated in a few dense pockets.
