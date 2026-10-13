@@ -27,10 +27,19 @@ nyfed <- open_dataset("data/transient/ny_fed/lnd_full_clean_2025-12-31.csv", for
   ) |>
   filter(year(begin_date) %in% 2018:2026)
 
+source("scripts/utils/ct_harmonize.R")
+nyfed <- nyfed |> mutate(fips = ct_harmonize(fips))
+
+nyfed <- nyfed |>
+  summarise(across(c(damages_property_adj, injuries_direct, injuries_indirect,
+                     fatalities_direct, fatalities_indirect), \(x) sum(x, na.rm = TRUE)),
+            across(c(episode_id, begin_date, end_date, event_type, hazard), first),
+            .by = c(event_id, fips))
+
 # sanity checks
-stopifnot(nrow(nyfed) > 0,                              # catches a "Housing" capitalization mismatch
-          !anyNA(nyfed$begin_date),                     # catches a non-ISO date format
+stopifnot(nrow(nyfed) > 0, # catches a "Housing" capitalization mismatch
+          !anyNA(nyfed$begin_date), # catches a non-ISO date format
           !anyDuplicated(select(nyfed, event_id, fips)))
-count(nyfed, hazard, year = year(begin_date))           # eyeball coverage by hazard-year
+count(nyfed, hazard, year = year(begin_date)) # eyeball coverage by hazard-year
 
 write_csv(nyfed, "data/transient/ny_fed/nyfed_disasterloss_county_2018-2026.csv")

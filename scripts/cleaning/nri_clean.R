@@ -40,6 +40,18 @@ nri <- d |>
   mutate(across(starts_with("ealb_"), ~ .x / buildvalue,
                 .names = "alrb_{str_remove(.col, 'ealb_')}"))
 
+# CT MAPPING UPDATE
+source("scripts/utils/ct_harmonize.R")
+
+nri <- nri |>
+  mutate(stcofips = ct_harmonize(stcofips)) |>
+  summarise(nri_ver = first(nri_ver),
+            across(c(afreq_cold, resl_value), \(x) weighted.mean(x, population, na.rm = TRUE)),  # before population is summed
+            across(c(population, buildvalue, starts_with("ealb_")), sum),
+            .by = stcofips) |>
+  mutate(across(starts_with("ealb_"), \(x) x / buildvalue,
+                .names = "alrb_{str_remove(.col, 'ealb_')}"))
+
 # sanity checks
 stopifnot(!anyDuplicated(nri$stcofips), all(nri$buildvalue > 0, na.rm = TRUE))
 nri |> filter(str_starts(stcofips, "09")) |> pull(stcofips)  # CT: old counties or planning regions?

@@ -50,6 +50,10 @@ dds <- d |>
             across(starts_with("hz_"))) |>
   distinct(disasterNumber, stcofips, .keep_all = TRUE)  # amendments can re-list a county
 
+# CT MAPPING UPDATE
+source("scripts/utils/ct_harmonize.R")
+dds <- dds |> mutate(stcofips = ct_harmonize(stcofips))
+
 # sanity checks
 count(dds, year = year(incidentBeginDate), ia_declared)
 dds |> filter(!stcofips %in% counties$stcofips) |> distinct(stcofips)  # CT planning regions / AK changes show up here

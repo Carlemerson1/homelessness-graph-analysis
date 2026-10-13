@@ -36,6 +36,9 @@ ha <- full_join(renters |> filter(!is.na(stcofips)) |> select(-state, -county),
   left_join(incident, by = "disasterNumber") |>
   relocate(disasterNumber, stcofips, incident_begin)
 
+source("scripts/utils/ct_harmonize.R")
+ha <- ha |> mutate(stcofips = ct_harmonize(stcofips))
+
 stopifnot(!anyDuplicated(select(ha, disasterNumber, stcofips)))
 
 write_csv(ha, "data/transient/fema_ihp/fema_ihp_housing_county_2018-2026.csv")
