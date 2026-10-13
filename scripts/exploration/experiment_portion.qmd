@@ -1,0 +1,91 @@
+---
+title: "Experiment: Natural Disaster Exposure Graph"
+format:
+    pdf:
+        toc: false
+execute:
+    echo: false
+    eval: true
+    warning: false
+    message: false
+    cache: true
+    output: false
+---
+
+```{r}
+#| label: setup
+#| echo: false
+
+library(tidyverse)
+library(here)
+```
+
+## E-1: Data and Feature Extraction
+
+Each datum is a U.S. county. The attributes describe county exposure to natural disasters from 2018-2024, built from three public sources: FEMA Disaster Declarations (which counties were federally declared, and for which hazards), FEMA Individual and Households Program housing assistance (how many households lost housing and how much aid they received), and NY Fed county-level property losses built on NOAA Storm Events (physical damage, including events that never reached a federal declaration). We limited hazards to hurricanes/tropical storms, inland flooding, wildfire, tornadoes, earthquakes, and winter weather. Events are summed per county over 2018-2024 and divided by fixed denominators (2020 Census population and building value from FEMA's National Risk Index), giving five features: severely damaged renters per 1,000 residents, housing assistance dollars per capita, realized property damage as a share of building value, number of declared disasters with Individual Assistance, and winter weather events per year. As a second comparison we append seven baseline hazard-risk features from the National Risk Index (expected annual building-loss rates for five hazard groups, cold-event frequency and a community resilience index). Feature dimension is treated as a hyperparameter, $d \in \{3, 5, 12\}$.
+
+```{r}
+#| label: e1-features
+
+# disaster fv (2024 cumulative)
+fv <- read_csv(here("data/features/fv_transient_disaster_county_year.csv"), 
+                col_types = cols(stcofips = "c")) |>
+                    filter(year == 2024) |> # cumulative 2018-2024 snapshot
+                    select(-year)
+
+# baseline hazard risk from NRI (used only in d=12 feature set)
+# incl. expected annual building loss rates by hazard, cold event frequency, community resilience score
+nri <- read_csv(here("data/persistent/NRI_Table_Counties/nri_hazardrisk_county_2025.csv"),
+                col_types = cols(stcofips = "c")) |>
+                    select(stcofips, starts_with("alrb_"), afreq_cold, resl_value) # only select features
+
+# join dis and nri features, drop counties missing any feature (just so each feature set uses same counties)
+dat <- fv |> left_join(nri, by = "stcofips") |> drop_na()
+
+# disaster subset
+dis <- str_subset(names(fv), "^dis_")
+
+# feature sets by dimension
+feat_sets <- list(
+    d3 = c("dis_ha_pc", "dis_dmg_rate", "dis_cold_events_py"), #
+    d5 = dis,
+    d12 = c(dis, setdiff(names(nri), "stcofips"))
+)
+
+# Features are heavily skewed with many zeros since most counties never got hit
+# log(x+c), c= half the smallest positive value, compresses the tail and deals with zeros (log(0) undefined)
+log_c <- \(x) log(x + min(x[x>0]) / 2)
+
+# log transform everything except resilience index (positive & roughly symmetric)
+# then stdize every feature
+Z <- dat |>
+    mutate(across(-c(stcofips, resl_value), log_c),
+           across(-stcofips, \(x) as.numeric(scale(x))))
+
+# one numeric matrix per feature set
+X <- map(feat_sets, \(f) Z |> select(all_of(f)) |> as.matrix() |> `rownames<-`(Z$stcofips))
+
+```
+
+```{r}
+#| label: e1-zeros
+#| output: true
+#| tbl-cap: "Share of counties with zero exposure, by disaster feature (2018-2024)."
+
+dat |> 
+    summarize(across(all_of(dis), \(x) mean(x == 0))) |>
+    pivot_longer(everything(), names_to = "feature", values_to = "share_zero") |>
+    knitr::kable(digits = 3)
+
+```
+
+```{r}
+#| label: e1-dups
+#| tbl-cap: "Counties whose feature vector exactly duplicates another county's, by feature set."
+
+tibble(set = names(X), n = nrow(Z), duplicates = map_int(X, \(m) sum(duplicated(m)))) |>
+    knitr::kable()
+
+```
+
+All dollar, count, and rate features are heavily right-skewed and zero-inflated (most counties were never hit), so each is transformed as $\log(x + c)$ with $c$ equal to half the feature's smallest positive value. The community resilience index is positive, roughly symmetric and left untransformed. All features are then standardized to mean 0 and variance 1, so no feature dominates Euclidean distance because of its units. Counties missing any feature (`r nrow(fv) - nrow(Z)` counties) are dropped, so all three feature sets use the same `r nrow(Z)` counties.
