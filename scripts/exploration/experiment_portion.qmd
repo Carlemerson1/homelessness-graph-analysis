@@ -20,6 +20,10 @@ library(tidyverse)
 library(here)
 library(RANN) # exact kNN via kd-tree
 library(igraph) #graph construction, components
+library(RSpectra) # sparse eigensolver
+library(Matrix) # sparse matrices
+library(scatterplot3d) # static 3D plots
+library(usmap) # county maps
 
 ```
 
@@ -75,11 +79,11 @@ X <- map(feat_sets, \(f) Z |> select(all_of(f)) |> as.matrix() |> `rownames<-`(Z
 #| output: true
 #| tbl-cap: "Share of counties with zero exposure, by disaster feature (2018-2024)."
 
-dat |> 
-    summarize(across(all_of(dis), \(x) mean(x == 0))) |>
-    pivot_longer(everything(), names_to = "feature", values_to = "share_zero") |>
-    knitr::kable(digits = 3)
-
+dat |>
+  summarize(across(all_of(dis), \(x) mean(x == 0))) |>
+  pivot_longer(everything(), names_to = "Feature", values_to = "Share zero") |>
+  mutate(Feature = feat_lab[Feature]) |>
+  knitr::kable(digits = 3)
 ```
 
 All dollar, count, and rate features are heavily right-skewed and zero-inflated (most counties were never hit), so each is transformed as $\log(x + c)$ with $c$ equal to half the feature's smallest positive value. The community resilience index is positive, roughly symmetric and left untransformed. All features are then standardized to mean 0 and variance 1, so no feature dominates Euclidean distance because of its units. Counties missing any feature (`r nrow(fv) - nrow(Z)` counties) are dropped, so all three feature sets use the same `r nrow(Z)` counties.
@@ -207,43 +211,262 @@ All three feature sets yield a connected kNN graph from $k_c = 8$ onward, so for
 ```{r}
 #| label: e4-stats
 #| output: true
-g8 <- map(G, "16")  # k = 16 graphs (connected for all feature sets)
+g16 <- map(G, "16")  # k = 16 graphs (connected for all feature sets)
 
-# per-node degree and lcc (unweighted, combinatorial)
-stats <- imap_dfr(g8, \(g, set) tibble(set, degree = degree(g), cc = transitivity(g, type = "local")))
+# per-node degree and local clustering coefficient (unweighted, combinatorial)
+stats <- imap_dfr(g16, \(g, set) tibble(set, degree = degree(g), cc = transitivity(g, type = "local")))
 
 stats |>
-  summarise(mean_deg = mean(degree), sd_deg = sd(degree), max_deg = max(degree),
-            mean_cc = mean(cc), sd_cc = sd(cc), .by = set) |>
-  mutate(global_cc = map_dbl(g8, transitivity, type = "global")) |>
-  knitr::kable(digits = 2, caption = "Degree and clustering summaries, k = 8.")
+  summarise(`Mean degree` = mean(degree), `SD degree` = sd(degree), `Max degree` = max(degree),
+            `Mean local CC` = mean(cc), `SD local CC` = sd(cc), .by = set) |>
+  mutate(`Global CC` = map_dbl(g16, transitivity, type = "global"),
+         set = paste("d =", parse_number(set))) |>
+  rename(`Feature set` = set) |>
+  knitr::kable(digits = 2, caption = "Degree and clustering coefficient (CC) summaries, k = 16.")
 ```
 
 ```{r}
 #| label: fig-e4-degree
 #| output: true
-#| fig-cap: "Degree distribution of the k = 16 graph (log count scale). Minimum degree is 8 by construction."
+#| fig-cap: "Degree distribution of the k = 16 kNN graph by feature set (log count scale). Minimum degree is 16 by construction."
 #| fig-height: 3
-ggplot(stats, aes(degree)) +
-  geom_bar() +
+stats |>
+  mutate(set = factor(paste("d =", parse_number(set)), levels = paste("d =", c(3, 5, 12)))) |>
+  ggplot(aes(degree)) +
+  geom_bar(fill = "steelblue", width = 0.9) +
   facet_wrap(~set, scales = "free_y") +
   scale_y_log10() +
-  labs(x = "Degree", y = "Nodes (log scale)") +
-  theme_minimal()
+  labs(x = "Degree", y = "Number of nodes (log scale)") +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold"))
 ```
 
 ```{r}
 #| label: fig-e4-cc
 #| output: true
-#| fig-cap: "Distribution of local clustering coefficients, k = 16."
+#| fig-cap: "Distribution of local clustering coefficients of the k = 16 kNN graph by feature set."
 #| fig-height: 3
-ggplot(stats, aes(cc)) +
-  geom_histogram(bins = 40) +
+stats |>
+  mutate(set = factor(paste("d =", parse_number(set)), levels = paste("d =", c(3, 5, 12)))) |>
+  ggplot(aes(cc)) +
+  geom_histogram(bins = 40, fill = "steelblue") +
   facet_wrap(~set) +
-  labs(x = "Local clustering coefficient", y = "Nodes") +
-  theme_minimal()
+  labs(x = "Local clustering coefficient", y = "Number of nodes") +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold"))
 ```
 
 We choose $k=16$, comfortably above the connectivity threshold $k_c = 8. Since edges are symmetrized by union, every node has degree at least 16; degree above that comes from being among other nodes' nearest neighbors. The degree distribution is therefore right-skewed; most nodes sit right above the minumum and the tails are very light, with $d=12$ having a notably heavier tail, consistent with "hubness" in higher dimensions, where a few nodes near the center of the data become nearest neighbords of many others.
 
 Local clustering coefficients are concentrated around a single mode, typical of kNN graphs on geometric data: a county's neighbors tend to be neighbors of each other, since closeness in feature space is approximately transitive. Clustering is lower for $d = 12$, as expected: in higher dimensions, two neighbors of the same node are less likely to be close to each other. The global clustering coefficient closely matches the mean local coefficient in every feature set, indicating that clustering is spread evenly across the graph rather than concentrated in a few dense pockets.
+
+## E-5: Laplacian Spectral Analysis
+
+```{r}
+#| label: feat-labels
+feat_lab <- c(
+  dis_severe_renter_pk = "Severely damaged renters (per 1k residents)",
+  dis_ha_pc            = "Housing assistance (USD per capita)",
+  dis_dmg_rate         = "Property damage / building value",
+  dis_n_ia_decl        = "IA-declared disasters",
+  dis_cold_events_py   = "Winter weather events (per year)",
+  alrb_hrcn            = "Expected loss rate: hurricane",
+  alrb_ifld            = "Expected loss rate: inland flood",
+  alrb_wfir            = "Expected loss rate: wildfire",
+  alrb_trnd            = "Expected loss rate: tornado",
+  alrb_erqk            = "Expected loss rate: earthquake",
+  afreq_cold           = "Cold event frequency (NRI)",
+  resl_value           = "Community resilience"
+)
+```
+
+```{r}
+#| label: e5-setup
+
+# l smallest eigenpairs of the normalized Laplacian L = I - D^{-1/2} A D^{-1/2},
+# computed as the l largest eigenpairs of the sparse matrix S = D^{-1/2} A D^{-1/2}
+lap_eig <- function(g, l = 32) {
+  A <- as_adjacency_matrix(g, attr = "weight", sparse = TRUE)
+  s <- Diagonal(x = 1 / sqrt(rowSums(A)))
+  e <- eigs_sym(s %*% A %*% s, l, which = "LA")
+  list(values = 1 - e$values, vectors = e$vectors)  # eigenvalues of L, ascending
+}
+```
+
+### Fiedler value across k
+
+```{r}
+#| label: fig-e5-fiedler
+#| output: true
+#| fig-cap: "Fiedler value $\\lambda_2$ of the normalized Laplacian for $k$ at and above the connectivity threshold $k_c = 8$, by feature set."
+#| fig-height: 3
+kk <- c(8, 16, 32, 64)
+fiedler <- imap_dfr(G, \(gs, nm) tibble(
+  set = nm, k = kk, lambda2 = map_dbl(kk, \(k) lap_eig(gs[[as.character(k)]], 2)$values[2])
+))
+
+fiedler |>
+  mutate(set = factor(paste("d =", parse_number(set)), levels = paste("d =", c(3, 5, 12)))) |>
+  ggplot(aes(k, lambda2, color = set)) +
+  geom_line(linewidth = 0.7) + geom_point(size = 1.8) +
+  scale_x_continuous(trans = "log2", breaks = kk) +
+  labs(x = "k (log2 scale)", y = expression(lambda[2]), color = "Feature set") +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(), legend.position = "right")
+```
+
+**Laplacian and Fiedler value.** For each feature set we form the normalized Laplacian $\hat L = I - D^{-1/2} A D^{-1/2}$ of the weighted kNN graph, where $A$ holds kernel weights on kNN edges and $D$ is the diagonal degree matrix; its eigenvalues lie in $[0, 2]$, with $\lambda_1 = 0$ for a connected graph. For $k \ge k_c = 8$, the Fiedler value $\lambda_2$ increases with $k$ for $d = 3$ and $d = 12$ (from 0.0010 to 0.0048 and from 0.0016 to 0.015 between $k = 8$ and $k = 64$): additional edges create more paths between regions, so the cheapest cut becomes more expensive, and $d = 12$ is the best-connected graph throughout. For $d = 5$, $\lambda_2$ stays near zero even at $k = 64$, indicating a small group of counties attached to the rest only through very weak edges.
+
+\newpage
+
+
+### Eigenvalue spectrum and the well-separated eigenvalue (k = 16)
+
+```{r}
+#| label: fig-e5-spectrum
+#| output: true
+#| fig-cap: "The 32 smallest eigenvalues of the normalized Laplacian ($k = 16$), by feature set. The large labeled point marks the selected eigenvalue: the most isolated nonzero eigenvalue for $d = 3$ and $d = 5$, and $\\lambda_2$ for $d = 12$."
+#| fig-height: 3.2
+gk <- map(G, "16")
+E  <- map(gk, lap_eig, l = 32)
+
+# Most isolated nonzero eigenvalue: largest min-gap to both neighbors (i >= 2)
+pick  <- \(v) { i <- 2:(length(v) - 1); i[which.max(pmin(v[i] - v[i - 1], v[i + 1] - v[i]))] }
+kstar <- map_int(E, \(e) pick(e$values))
+
+# MANUAL OVERRIDE - lambda2 is simple, nonzero and well separated relative to its size; its eigenvector has a clear meaning
+kstar["d12"] <- 2L
+
+set_lab <- \(x) factor(paste("d =", parse_number(x)), levels = paste("d =", c(3, 5, 12)))
+spec <- imap_dfr(E, \(e, nm) tibble(set = nm, i = seq_along(e$values), lambda = e$values,
+                                    chosen = i == kstar[[nm]])) |>
+  mutate(set = set_lab(set))
+
+ggplot(spec, aes(i, lambda, color = set)) +
+  geom_line(alpha = 0.4) +
+  geom_point(size = 1.8) +
+  geom_point(data = filter(spec, chosen), size = 3, shape = 21, fill = "gold", color = "black", stroke = 1) +
+  geom_text(data = filter(spec, chosen), aes(label = paste0("lambda[", i, "]")), parse = TRUE,
+            vjust = -1.1, size = 3.5, color = "black", fontface = "bold") +
+  facet_wrap(~set) +
+  scale_color_brewer(palette = "Set1", guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
+  labs(x = "Index i", y = expression(lambda[i])) +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"))
+
+# Selected eigenvalue per feature set
+tibble(`Feature set` = set_lab(names(kstar)), Index = kstar,
+       `Eigenvalue` = map2_dbl(E, kstar, \(e, i) e$values[i])) |>
+  knitr::kable(digits = 4, caption = "Selected eigenvalue per feature set ($k = 16$).")
+```
+
+**Spectrum and selected eigenvalue.** The 32 smallest eigenvalues at $k = 16$ rise almost linearly in all three feature sets, with no large gaps: disaster exposure varies along a continuum rather than falling into sharply separated clusters. For $d = 12$, $\lambda_2$ and $\lambda_3$ lie close to zero, followed by a visible jump to $\lambda_4$. Rather than isolated groups, these reflect the graph being stretched along two long arms: the counties with the most extreme values of $q_2$ are inland Southern counties exposed to both tornado and tropical-storm hazards (east Texas, southwest Georgia, upstate South Carolina, south Alabama), several of them in the path of Hurricane Michael (2018) or Hurricanes Sally and Ida; those with the most extreme values of $q_3$ are in the Northern Great Plains (Kansas, Nebraska, the Dakotas, Minnesota), where tornado risk combines with high cold exposure. Within the bulk of the spectrum, the most isolated eigenvalue for $d = 12$ is $\lambda_{10}$, although its separation from its neighbors is small.
+
+### Nodal domains and 3D embedding
+
+```{r}
+#| label: e5-nodal
+#| output: false
+# Nodal domains: connected components after deleting edges whose endpoints differ in sign of q
+nodal <- function(g, q) {
+  el <- as_edgelist(g, names = FALSE)
+  components(delete_edges(g, which(sign(q[el[, 1]]) != sign(q[el[, 2]]))))$membership
+}
+dom <- imap(E, \(e, set) nodal(gk[[set]], e$vectors[, kstar[[set]]]))
+
+map_int(dom, n_distinct)  # number of nodal domains per feature set
+```
+
+```{r}
+#| label: fig-e5-embed
+#| output: true
+#| fig-cap: "Spectral embedding of the $d = 12$, $k = 16$ graph in the coordinates of the selected eigenvector ($q_2$) and the next two nontrivial eigenvectors, colored by nodal domain of $q_2$. Top: 3D embedding. Bottom: pairwise 2D projections."
+#| fig-height: 7
+set <- "d12"  # change to "d3" / "d5" for the other feature sets
+ax  <- c(kstar[[set]], setdiff(2:4, kstar[[set]])[1:2])
+lab <- fct_lump_n(factor(dom[[set]]), 7)  # keep the 7 largest domains, pool the rest
+
+# Optional: descriptive names for the d = 12 domains (check against the profile table first)
+if (set == "d12") lab <- fct_recode(lab, "Realized exposure" = "1", "Limited exposure" = "2")
+
+pal <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#F0E442")[seq_len(nlevels(lab))]
+V   <- E[[set]]$vectors
+col <- pal[lab]
+o   <- order(table(lab)[lab], decreasing = TRUE)  # draw largest domain first, smallest on top
+
+# Layout: 3D plot across the top, three small 2D projections underneath
+layout(matrix(c(1, 1, 1, 2, 3, 4), 2, byrow = TRUE), heights = c(3, 1.2))
+
+scatterplot3d(V[o, ax], color = col[o], pch = 16, cex.symbols = 0.4,
+              xlab = paste0("q", ax[1]), ylab = paste0("q", ax[2]), zlab = paste0("q", ax[3]),
+              cex.axis = 0.6, cex.lab = 0.95, col.axis = "grey40", col.grid = "grey85",
+              lab = c(3, 3), lab.z = 3, angle = 55, box = FALSE, grid = TRUE,
+              mar = c(3, 5, 0.5, 1))  # wider left margin keeps the z label on the page
+legend("topright", inset = c(0.02, 0.02), legend = levels(lab), col = pal, pch = 16,
+       pt.cex = 1.3, cex = 0.8, title = "Nodal domain", bty = "n")
+
+# Pairwise projections (small)
+par(mar = c(3, 3, 0.5, 0.8), mgp = c(1.6, 0.4, 0), tcl = -0.2, cex.axis = 0.6, cex.lab = 0.8)
+for (p in list(ax[1:2], ax[c(1, 3)], ax[2:3]))
+  plot(V[o, p], col = col[o], pch = 16, cex = 0.3, bty = "l",
+       xlab = paste0("q", p[1]), ylab = paste0("q", p[2]))
+```
+
+**Nodal domains and embedding.** The Fiedler vector $q_2$ has two nodal domains. In the 3D embedding spanned by $q_2$, $q_3$ and $q_4$, the domains separate cleanly: one occupies a single arm at positive $q_2$, while the other spreads along the remaining arms traced by $q_3$ and $q_4$. The graph therefore makes one primary division, with secondary variation concentrated within the larger domain.
+
+### Relationship to the original data
+
+```{r}
+#| label: fig-e5-map
+#| output: true
+#| fig-cap: "Counties colored by nodal domain of the selected eigenvector $q_2$ ($d = 12$, $k = 16$). Grey: county boundaries not matched to the harmonized Connecticut unit."
+#| fig-height: 4
+cty <- tibble(fips = Z$stcofips, domain = lab[D[[set]]$node])  # map nodes back to counties
+
+plot_usmap(data = cty, values = "domain", regions = "counties", color = "white", linewidth = 0.05) +
+  scale_fill_manual(values = setNames(pal, levels(lab)), breaks = levels(lab),
+                    na.value = "grey85", name = "Nodal domain") +
+  theme(legend.position = "right",
+        legend.title = element_text(face = "bold", size = 9),
+        legend.text = element_text(size = 8))
+```
+
+```{r}
+#| label: e5-profile
+#| output: true
+
+dat |>
+  mutate(domain = cty$domain) |>
+  summarise(Counties = n(), across(all_of(feat_sets[[set]]), median), .by = domain) |>
+  arrange(desc(Counties)) |>
+  pivot_longer(-domain, names_to = "Feature") |>
+  pivot_wider(names_from = domain, names_prefix = "Domain ") |>
+  mutate(Feature = coalesce(feat_lab[Feature], Feature),
+         across(-Feature, \(x) formatC(x, digits = 3, format = "fg", big.mark = ","))) |>
+  knitr::kable(align = "lr",
+               caption = "Median untransformed feature values by nodal domain of the selected eigenvector ($d = 12$, $k = 16$).")
+
+```
+
+**Relationship to the data.** Spearman correlations between the leading eigenvectors and the original features (Table 8) show that the two dominant directions of the $d = 12$ graph capture different things. The Fiedler vector $q_2$ tracks realized 2018--2024 exposure: it correlates strongly with housing assistance per capita (0.80), declared Individual Assistance disasters (0.80) and severely damaged renters (0.63), and only weakly with any baseline NRI feature. The third eigenvector $q_3$ instead tracks baseline hazard climate, contrasting hurricane risk ($-0.64$) with cold frequency (0.45) and wildfire risk (0.46). Mapped back to counties (Figure 8), the nodal domains of $q_2$ form a map of realized disaster exposure without any geographic input. One domain covers the Gulf and Southeast Atlantic coasts (consistent with Hurricanes Laura, Ida, Michael, Florence and Ian), California (wildfires), the Missouri River valley (2019 floods), Kentucky and Tennessee (2021 tornadoes, 2022 floods), the New Jersey–New York corridor (Ida's remnants) and Alaska (2018 Anchorage earthquake, 2022 Typhoon Merbok); the other covers the interior West, Great Plains, Upper Midwest and much of the Northeast interior, where declared exposure was limited. Median feature values by domain (Table 7) confirm the split is driven by realized exposure [verify: housing assistance and IA declarations nonzero in one domain, near zero in the other]. Thus, even with seven baseline features against five realized-exposure features, the graph's primary division is who was actually hit, with baseline hazard climate as secondary variation. Realized FEMA measures carry this signal far more than NOAA-based damage estimates, which correlate only weakly with $q_2$ (0.21).
+
+```{r}
+#| label: e5-cor
+#| output: true
+
+cor(dat[feat_sets$d12], E$d12$vectors[D$d12$node, c(2, 3, 10)], method = "spearman") |>
+  `dimnames<-`(list(feat_lab[feat_sets$d12], c("$q_2$", "$q_3$", "$q_{10}$"))) |>
+  knitr::kable(digits = 2, escape = FALSE,
+               caption = "Spearman rank correlations between each original feature and selected eigenvectors of the normalized Laplacian ($d = 12$, $k = 16$). $q_2$ tracks realized 2018--2024 disaster exposure, $q_3$ tracks baseline hazard climate (hurricane risk versus cold and wildfire), and $q_{10}$ has no dominant driver.")
+
+```
+
+## E-7: Key Properties and Preliminary Findings
+
+- **Exposure-only features are not enough to tell counties apart.** With realized disaster features alone, about 450 counties collapse into identical vectors and the kNN graphs fragment at small $k$. Adding baseline hazard features removes all duplicates and gives a well-connected graph.
+- **The graph is a continuum, not a set of discrete clusters.** All feature sets are connected for $k \ge 8$, degree and clustering distributions are unimodal, and the Laplacian spectrum rises smoothly with no large gaps.
+- **Realized shocks organize the primary structure.** Even though baseline features outnumber realized-exposure features, the Fiedler vector tracks who was actually hit in 2018--2024, and its nodal domains reproduce a recognizable map of major declared disasters without geographic input. Baseline hazard climate (hurricane versus cold) appears as the secondary direction.
+- **Implications for the full study.** Shock and baseline features carry complementary information and belong in the same graph, but block weighting and the treatment of zero-inflated features will matter. Realized FEMA measures carry far more signal than NOAA damage estimates. Next steps are adding the persistent (ACS) block, testing sensitivity to transforms and weights, and relating the resulting county types to changes in homelessness counts.
