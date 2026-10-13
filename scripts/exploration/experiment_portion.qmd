@@ -18,6 +18,9 @@ execute:
 
 library(tidyverse)
 library(here)
+library(RANN) # exact kNN via kd-tree
+library(igraph) #graph construction, components
+
 ```
 
 ## E-1: Data and Feature Extraction
