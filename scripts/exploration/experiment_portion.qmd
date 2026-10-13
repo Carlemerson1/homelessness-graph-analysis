@@ -3,6 +3,7 @@ title: "Experiment: Natural Disaster Exposure Graph"
 format:
     pdf:
         toc: false
+        keep-tex: true
 execute:
     echo: false
     eval: true
@@ -25,6 +26,26 @@ library(Matrix) # sparse matrices
 library(scatterplot3d) # static 3D plots
 library(usmap) # county maps
 
+```
+
+```{r}
+#| label: feat-labels
+feat_lab <- c(
+  dis_severe_renter_pk = "Severely damaged renters (per 1k residents)",
+  dis_ha_pc            = "Housing assistance (USD per capita)",
+  dis_dmg_rate         = "Property damage / building value",
+  dis_n_ia_decl        = "IA-declared disasters",
+  dis_cold_events_py   = "Winter weather events (per year)",
+  alrb_hrcn            = "Expected loss rate: hurricane",
+  alrb_ifld            = "Expected loss rate: inland flood",
+  alrb_wfir            = "Expected loss rate: wildfire",
+  alrb_trnd            = "Expected loss rate: tornado",
+  alrb_erqk            = "Expected loss rate: earthquake",
+  afreq_cold           = "Cold event frequency (NRI)",
+  resl_value           = "Community resilience"
+)
+
+set_lab <- \(x) factor(paste("d =", parse_number(x)), levels = paste("d =", c(3, 5, 12)))
 ```
 
 ## E-1: Data and Feature Extraction
@@ -92,10 +113,10 @@ All dollar, count, and rate features are heavily right-skewed and zero-inflated 
 #| label: e1-dups
 #| output: true
 #| tbl-cap: "Counties whose feature vector exactly duplicates another county's, by feature set."
-
-tibble(set = names(X), n = nrow(Z), duplicates = map_int(X, \(m) sum(duplicated(m)))) |>
-    knitr::kable()
-
+tibble(`Feature set` = set_lab(names(X)),
+       Counties      = nrow(Z),
+       Duplicates    = map_int(X, \(m) sum(duplicated(m)))) |>
+  knitr::kable(format.args = list(big.mark = ","))
 ```
 
 451 counties fall into 60 groups of identical feature vectors in the 3- and 5-feature sets. Each group consists of counties with no recorded housing assistance or property damage over 2018–2024 and the same number of winter weather events (only 19 counties have no exposure at all). Because cold events are a count over seven years, they take few distinct values, so exposure features alone cannot distinguish counties within a group. For $d \in \{3, 5\}$ each group is collapsed to a single node, with its multiplicity recorded, before graph construction; adding the NRI baseline features ($d = 12$) removes all duplicates.
@@ -128,9 +149,11 @@ rbf <- function(m) {
 D <- map(X, dedup) # deduplicated feature sets
 W <- map(D, \(d) rbf(d$X)) # one affinity matrix per feature set (d3, d5, d12)
 
-tibble(set = names(W), counties = map_int(X, nrow), nodes = map_int(W, nrow),
-       sigma = map_dbl(W, attr, "sigma")) |>
-  knitr::kable(digits = 3, caption = "Graph size and kernel bandwidth by feature set.")
+tibble(`Feature set`      = set_lab(names(W)),
+       Counties           = map_int(X, nrow),
+       `Nodes (deduplicated)` = map_int(W, nrow),
+       `Bandwidth $\\sigma$`  = map_dbl(W, attr, "sigma")) |>
+  knitr::kable(digits = 3, escape = FALSE, format.args = list(big.mark = ","))
 ```
 
 For each feature set we build a dense, symmetric $n \times n$ affinity matrix using a Gaussian (RBF) kernel on standardized features, $W_{ij} = \exp\!\big(-\lVert x_i - x_j \rVert^2 / 2\sigma^2\big)$, with $W_{ii} = 0$. Nodes are the deduplicated feature vectors from E-1, so $n = 2{,}751$ for $d = 3$, $2{,}752$ for $d = 5$, and $3{,}142$ (one node per county) for $d = 12$; for the lower dimensions, a node may represent several counties with identical disaster profiles, and node multiplicities are kept to map results back to counties. Every off-diagonal weight therefore lies strictly between 0 and 1, approaching 1 for counties with nearly identical disaster profiles and decaying smoothly
@@ -187,8 +210,14 @@ ggplot(cc, aes(k, components, color = set)) +
 ```{r}
 #| label: e3-table
 #| output: true
-cc |> pivot_wider(names_from = set, values_from = c(components, giant_share)) |>
-  knitr::kable(digits = 3, caption = "Components and largest-component share by k and feature set.")
+#| tbl-cap: "Number of connected components and share of nodes in the largest component, by $k$ and feature set."
+cc |>
+  mutate(set = set_lab(set),
+         giant_share = scales::percent(giant_share, accuracy = 0.1)) |>
+  arrange(set) |>
+  pivot_wider(names_from = set, values_from = c(components, giant_share),
+              names_glue = "{c(components = 'Components', giant_share = 'Largest share')[.value]} ({set})") |>
+  knitr::kable(align = "r")
 ```
 
 ```{r}
@@ -263,24 +292,6 @@ We choose $k=16$, comfortably above the connectivity threshold $k_c = 8. Since e
 Local clustering coefficients are concentrated around a single mode, typical of kNN graphs on geometric data: a county's neighbors tend to be neighbors of each other, since closeness in feature space is approximately transitive. Clustering is lower for $d = 12$, as expected: in higher dimensions, two neighbors of the same node are less likely to be close to each other. The global clustering coefficient closely matches the mean local coefficient in every feature set, indicating that clustering is spread evenly across the graph rather than concentrated in a few dense pockets.
 
 ## E-5: Laplacian Spectral Analysis
-
-```{r}
-#| label: feat-labels
-feat_lab <- c(
-  dis_severe_renter_pk = "Severely damaged renters (per 1k residents)",
-  dis_ha_pc            = "Housing assistance (USD per capita)",
-  dis_dmg_rate         = "Property damage / building value",
-  dis_n_ia_decl        = "IA-declared disasters",
-  dis_cold_events_py   = "Winter weather events (per year)",
-  alrb_hrcn            = "Expected loss rate: hurricane",
-  alrb_ifld            = "Expected loss rate: inland flood",
-  alrb_wfir            = "Expected loss rate: wildfire",
-  alrb_trnd            = "Expected loss rate: tornado",
-  alrb_erqk            = "Expected loss rate: earthquake",
-  afreq_cold           = "Cold event frequency (NRI)",
-  resl_value           = "Community resilience"
-)
-```
 
 ```{r}
 #| label: e5-setup
@@ -370,7 +381,7 @@ tibble(`Feature set` = set_lab(names(kstar)), Index = kstar,
 ```{r}
 #| label: e5-nodal
 #| output: false
-# Nodal domains: connected components after deleting edges whose endpoints differ in sign of q
+# nodal domains: connected components after deleting edges whose endpoints differ in sign of q
 nodal <- function(g, q) {
   el <- as_edgelist(g, names = FALSE)
   components(delete_edges(g, which(sign(q[el[, 1]]) != sign(q[el[, 2]]))))$membership
@@ -389,7 +400,7 @@ set <- "d12"  # change to "d3" / "d5" for the other feature sets
 ax  <- c(kstar[[set]], setdiff(2:4, kstar[[set]])[1:2])
 lab <- fct_lump_n(factor(dom[[set]]), 7)  # keep the 7 largest domains, pool the rest
 
-# Optional: descriptive names for the d = 12 domains (check against the profile table first)
+# optional: descriptive names for the d = 12 domains (check against the profile table first)
 if (set == "d12") lab <- fct_recode(lab, "Realized exposure" = "1", "Limited exposure" = "2")
 
 pal <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#F0E442")[seq_len(nlevels(lab))]

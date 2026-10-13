@@ -1,0 +1,750 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Experiment: Natural Disaster Exposure Graph},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Experiment: Natural Disaster Exposure Graph}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+
+\subsection{E-1: Data and Feature
+Extraction}\label{e-1-data-and-feature-extraction}
+
+Each datum is a U.S. county. The attributes describe county exposure to
+natural disasters from 2018-2024, built from three public sources: FEMA
+Disaster Declarations (which counties were federally declared, and for
+which hazards), FEMA Individual and Households Program housing
+assistance (how many households lost housing and how much aid they
+received), and NY Fed county-level property losses built on NOAA Storm
+Events (physical damage, including events that never reached a federal
+declaration). We limited hazards to hurricanes/tropical storms, inland
+flooding, wildfire, tornadoes, earthquakes, and winter weather. Events
+are summed per county over 2018-2024 and divided by fixed denominators
+(2020 Census population and building value from FEMA's National Risk
+Index), giving five features: severely damaged renters per 1,000
+residents, housing assistance dollars per capita, realized property
+damage as a share of building value, number of declared disasters with
+Individual Assistance, and winter weather events per year. As a second
+comparison we append seven baseline hazard-risk features from the
+National Risk Index (expected annual building-loss rates for five hazard
+groups, cold-event frequency and a community resilience index). Feature
+dimension is treated as a hyperparameter, \(d \in \{3, 5, 12\}\).
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Share of counties with zero exposure, by disaster feature
+(2018-2024).}\tabularnewline
+\toprule\noalign{}
+Feature & Share zero \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Feature & Share zero \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Severely damaged renters (per 1k residents) & 0.804 \\
+Housing assistance (USD per capita) & 0.675 \\
+Property damage / building value & 0.188 \\
+IA-declared disasters & 0.673 \\
+Winter weather events (per year) & 0.027 \\
+\end{longtable}
+
+All dollar, count, and rate features are heavily right-skewed and
+zero-inflated (most counties were never hit), so each is transformed as
+\(\log(x + c)\) with \(c\) equal to half the feature's smallest positive
+value. The community resilience index is positive, roughly symmetric and
+left untransformed. All features are then standardized to mean 0 and
+variance 1, so no feature dominates Euclidean distance because of its
+units. Counties missing any feature (0 counties) are dropped, so all
+three feature sets use the same 3142 counties.
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Counties whose feature vector exactly duplicates another
+county's, by feature set.}\tabularnewline
+\toprule\noalign{}
+Feature set & Counties & Duplicates \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Feature set & Counties & Duplicates \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+d = 3 & 3,142 & 391 \\
+d = 5 & 3,142 & 390 \\
+d = 12 & 3,142 & 0 \\
+\end{longtable}
+
+451 counties fall into 60 groups of identical feature vectors in the 3-
+and 5-feature sets. Each group consists of counties with no recorded
+housing assistance or property damage over 2018--2024 and the same
+number of winter weather events (only 19 counties have no exposure at
+all). Because cold events are a count over seven years, they take few
+distinct values, so exposure features alone cannot distinguish counties
+within a group. For \(d \in \{3, 5\}\) each group is collapsed to a
+single node, with its multiplicity recorded, before graph construction;
+adding the NRI baseline features (\(d = 12\)) removes all duplicates.
+
+\subsection{E-2: Pairwise Interaction
+Matrix}\label{e-2-pairwise-interaction-matrix}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\toprule\noalign{}
+Feature set & Counties & Nodes (deduplicated) & Bandwidth \(\sigma\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+d = 3 & 3,142 & 2,751 & 2.019 \\
+d = 5 & 3,142 & 2,752 & 2.716 \\
+d = 12 & 3,142 & 3,142 & 4.495 \\
+\end{longtable}
+
+For each feature set we build a dense, symmetric \(n \times n\) affinity
+matrix using a Gaussian (RBF) kernel on standardized features,
+\(W_{ij} = \exp\!\big(-\lVert x_i - x_j \rVert^2 / 2\sigma^2\big)\),
+with \(W_{ii} = 0\). Nodes are the deduplicated feature vectors from
+E-1, so \(n = 2{,}751\) for \(d = 3\), \(2{,}752\) for \(d = 5\), and
+\(3{,}142\) (one node per county) for \(d = 12\); for the lower
+dimensions, a node may represent several counties with identical
+disaster profiles, and node multiplicities are kept to map results back
+to counties. Every off-diagonal weight therefore lies strictly between 0
+and 1, approaching 1 for counties with nearly identical disaster
+profiles and decaying smoothly
+
+\subsection{E-3 kNN Graphs and Connected
+Components}\label{e-3-knn-graphs-and-connected-components}
+
+From the all-to-all affinity matrix \(W\), each node keeps only its
+\(k\) largest affinities, i.e.~its \(k\) nearest neighbors in
+standardized feature space. These directed edges are symmetrized by
+union: \(i\) and \(j\) are adjacent if either is among the other's \(k\)
+nearest neighbors, giving a sparse symmetric adjacency matrix with
+\(A_{ij} = W_{ij}\) on retained edges and 0 elsewhere. Because the
+Gaussian kernel decreases monotonically in distance, the \(k\) largest
+affinities in each row of \(W\) are exactly the \(k\) nearest neighbors
+in Euclidean distance. We therefore compute them once with an exact
+kd-tree search at \(k = 64\) and take column prefixes for smaller \(k\),
+which avoids sorting the dense matrix. We then count connected
+components for \(k \in \{2, 4, \dots, 64\}\) in each feature set.
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e3-components-1.pdf}}
+
+}
+
+\caption{\label{fig-e3-components}Number of connected components of the
+kNN graph as k increases, by feature set.}
+
+\end{figure}%
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0234}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1484}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1484}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1562}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1719}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1719}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1797}}@{}}
+\caption{Number of connected components and share of nodes in the
+largest component, by \(k\) and feature set.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+k
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Components (d = 3)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Components (d = 5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Components (d = 12)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest share (d = 3)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest share (d = 5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest share (d = 12)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+k
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Components (d = 3)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Components (d = 5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Components (d = 12)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest share (d = 3)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest share (d = 5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest share (d = 12)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 146 & 133 & 27 & 32.5\% & 27.4\% & 90.6\% \\
+4 & 6 & 6 & 2 & 96.9\% & 96.9\% & 99.1\% \\
+8 & 1 & 1 & 1 & 100.0\% & 100.0\% & 100.0\% \\
+16 & 1 & 1 & 1 & 100.0\% & 100.0\% & 100.0\% \\
+32 & 1 & 1 & 1 & 100.0\% & 100.0\% & 100.0\% \\
+64 & 1 & 1 & 1 & 100.0\% & 100.0\% & 100.0\% \\
+\end{longtable}
+
+All three feature sets yield a connected kNN graph from \(k_c = 8\)
+onward, so for \(k \ge 8\) the largest connected component is the full
+graph. At very small \(k\) the exposure-only sets fragment heavily (146
+and 133 components at \(k = 2\), with the largest component holding
+under a third of nodes). Counties without housing or damage exposure
+differ only in cold-event frequency, so they lie along a nearly
+one-dimensional set in feature space, and sparse kNN graphs on such sets
+break into short chains. Adding the NRI baseline features (\(d = 12\))
+spreads counties across more dimensions, and the graph is 91\% connected
+already at \(k = 2\). For \(d = 12\), the single component remaining at
+\(k = 4\) consists of 29 of Alaska's 30 boroughs and census areas.
+Alaska is separated almost entirely by its baseline hazard profile:
+near-zero expected tornado and inland flood losses (6.2 and 3.6 standard
+deviations below the national mean on the log scale) and elevated
+earthquake risk (+1.5 SD), so the graph recovers a distinct hazard
+region without any geographic input. The near-identical behavior of
+\(d = 3\) and \(d = 5\) indicates that the two additional features are
+largely redundant with housing assistance.
+
+\subsection{E-4: Degree and Local Clustering Coefficient
+Distributions}\label{e-4-degree-and-local-clustering-coefficient-distributions}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1235}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1358}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1728}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1235}}@{}}
+\caption{Degree and clustering coefficient (CC) summaries, k =
+16.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Feature set
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean degree
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+SD degree
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Max degree
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean local CC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+SD local CC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Global CC
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Feature set
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean degree
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+SD degree
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Max degree
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean local CC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+SD local CC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Global CC
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+d = 3 & 19.49 & 2.66 & 35 & 0.57 & 0.10 & 0.56 \\
+d = 5 & 19.73 & 3.01 & 36 & 0.56 & 0.10 & 0.55 \\
+d = 12 & 21.84 & 5.11 & 55 & 0.45 & 0.12 & 0.43 \\
+\end{longtable}
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e4-degree-1.pdf}}
+
+}
+
+\caption{\label{fig-e4-degree}Degree distribution of the k = 16 kNN
+graph by feature set (log count scale). Minimum degree is 16 by
+construction.}
+
+\end{figure}%
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e4-cc-1.pdf}}
+
+}
+
+\caption{\label{fig-e4-cc}Distribution of local clustering coefficients
+of the k = 16 kNN graph by feature set.}
+
+\end{figure}%
+
+We choose \(k=16\), comfortably above the connectivity threshold \$k\_c
+= 8. Since edges are symmetrized by union, every node has degree at
+least 16; degree above that comes from being among other nodes' nearest
+neighbors. The degree distribution is therefore right-skewed; most nodes
+sit right above the minumum and the tails are very light, with \(d=12\)
+having a notably heavier tail, consistent with ``hubness'' in higher
+dimensions, where a few nodes near the center of the data become nearest
+neighbords of many others.
+
+Local clustering coefficients are concentrated around a single mode,
+typical of kNN graphs on geometric data: a county's neighbors tend to be
+neighbors of each other, since closeness in feature space is
+approximately transitive. Clustering is lower for \(d = 12\), as
+expected: in higher dimensions, two neighbors of the same node are less
+likely to be close to each other. The global clustering coefficient
+closely matches the mean local coefficient in every feature set,
+indicating that clustering is spread evenly across the graph rather than
+concentrated in a few dense pockets.
+
+\subsection{E-5: Laplacian Spectral
+Analysis}\label{e-5-laplacian-spectral-analysis}
+
+\subsubsection{Fiedler value across k}\label{fiedler-value-across-k}
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e5-fiedler-1.pdf}}
+
+}
+
+\caption{\label{fig-e5-fiedler}Fiedler value \(\lambda_2\) of the
+normalized Laplacian for \(k\) at and above the connectivity threshold
+\(k_c = 8\), by feature set.}
+
+\end{figure}%
+
+\textbf{Laplacian and Fiedler value.} For each feature set we form the
+normalized Laplacian \(\hat L = I - D^{-1/2} A D^{-1/2}\) of the
+weighted kNN graph, where \(A\) holds kernel weights on kNN edges and
+\(D\) is the diagonal degree matrix; its eigenvalues lie in \([0, 2]\),
+with \(\lambda_1 = 0\) for a connected graph. For \(k \ge k_c = 8\), the
+Fiedler value \(\lambda_2\) increases with \(k\) for \(d = 3\) and
+\(d = 12\) (from 0.0010 to 0.0048 and from 0.0016 to 0.015 between
+\(k = 8\) and \(k = 64\)): additional edges create more paths between
+regions, so the cheapest cut becomes more expensive, and \(d = 12\) is
+the best-connected graph throughout. For \(d = 5\), \(\lambda_2\) stays
+near zero even at \(k = 64\), indicating a small group of counties
+attached to the rest only through very weak edges.
+
+\newpage
+
+\subsubsection{Eigenvalue spectrum and the well-separated eigenvalue (k
+= 16)}\label{eigenvalue-spectrum-and-the-well-separated-eigenvalue-k-16}
+
+\begin{figure}
+
+\centering{
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Selected eigenvalue per feature set
+(\(k = 16\)).}\tabularnewline
+\toprule\noalign{}
+Feature set & Index & Eigenvalue \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Feature set & Index & Eigenvalue \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+d = 3 & 31 & 0.0885 \\
+d = 5 & 24 & 0.0639 \\
+d = 12 & 2 & 0.0040 \\
+\end{longtable}
+
+}
+
+\caption{\label{fig-e5-spectrum-1}The 32 smallest eigenvalues of the
+normalized Laplacian (\(k = 16\)), by feature set. The large labeled
+point marks the selected eigenvalue: the most isolated nonzero
+eigenvalue for \(d = 3\) and \(d = 5\), and \(\lambda_2\) for
+\(d = 12\).}
+
+\end{figure}%
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e5-spectrum-1.pdf}}
+
+}
+
+\caption{\label{fig-e5-spectrum-2}The 32 smallest eigenvalues of the
+normalized Laplacian (\(k = 16\)), by feature set. The large labeled
+point marks the selected eigenvalue: the most isolated nonzero
+eigenvalue for \(d = 3\) and \(d = 5\), and \(\lambda_2\) for
+\(d = 12\).}
+
+\end{figure}%
+
+\textbf{Spectrum and selected eigenvalue.} The 32 smallest eigenvalues
+at \(k = 16\) rise almost linearly in all three feature sets, with no
+large gaps: disaster exposure varies along a continuum rather than
+falling into sharply separated clusters. For \(d = 12\), \(\lambda_2\)
+and \(\lambda_3\) lie close to zero, followed by a visible jump to
+\(\lambda_4\). Rather than isolated groups, these reflect the graph
+being stretched along two long arms: the counties with the most extreme
+values of \(q_2\) are inland Southern counties exposed to both tornado
+and tropical-storm hazards (east Texas, southwest Georgia, upstate South
+Carolina, south Alabama), several of them in the path of Hurricane
+Michael (2018) or Hurricanes Sally and Ida; those with the most extreme
+values of \(q_3\) are in the Northern Great Plains (Kansas, Nebraska,
+the Dakotas, Minnesota), where tornado risk combines with high cold
+exposure. Within the bulk of the spectrum, the most isolated eigenvalue
+for \(d = 12\) is \(\lambda_{10}\), although its separation from its
+neighbors is small.
+
+\subsubsection{Nodal domains and 3D
+embedding}\label{nodal-domains-and-3d-embedding}
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e5-embed-1.pdf}}
+
+}
+
+\caption{\label{fig-e5-embed}Spectral embedding of the \(d = 12\),
+\(k = 16\) graph in the coordinates of the selected eigenvector
+(\(q_2\)) and the next two nontrivial eigenvectors, colored by nodal
+domain of \(q_2\). Top: 3D embedding. Bottom: pairwise 2D projections.}
+
+\end{figure}%
+
+\textbf{Nodal domains and embedding.} The Fiedler vector \(q_2\) has two
+nodal domains. In the 3D embedding spanned by \(q_2\), \(q_3\) and
+\(q_4\), the domains separate cleanly: one occupies a single arm at
+positive \(q_2\), while the other spreads along the remaining arms
+traced by \(q_3\) and \(q_4\). The graph therefore makes one primary
+division, with secondary variation concentrated within the larger
+domain.
+
+\subsubsection{Relationship to the original
+data}\label{relationship-to-the-original-data}
+
+\begin{figure}
+
+\centering{
+
+\pandocbounded{\includegraphics[keepaspectratio]{experiment_portion_files/figure-pdf/fig-e5-map-1.pdf}}
+
+}
+
+\caption{\label{fig-e5-map}Counties colored by nodal domain of the
+selected eigenvector \(q_2\) (\(d = 12\), \(k = 16\)). Grey: county
+boundaries not matched to the harmonized Connecticut unit.}
+
+\end{figure}%
+
+\begin{longtable}[]{@{}lrl@{}}
+\caption{Median untransformed feature values by nodal domain of the
+selected eigenvector (\(d = 12\), \(k = 16\)).}\tabularnewline
+\toprule\noalign{}
+Feature & Domain 2 & Domain 1 \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Feature & Domain 2 & Domain 1 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Counties & 1,687 & 1,455 \\
+Severely damaged renters (per 1k residents) & 0 & 0 \\
+Housing assistance (USD per capita) & 0 & 0 \\
+Property damage / building value & 0.0000537 & 0.0000626 \\
+IA-declared disasters & 0 & 0 \\
+Winter weather events (per year) & 2.29 & 2.43 \\
+Expected loss rate: hurricane & 0.00000135 & 0.00000415 \\
+Expected loss rate: inland flood & 0.000819 & 0.000817 \\
+Expected loss rate: wildfire & 0.00000454 & 0.00000831 \\
+Expected loss rate: tornado & 0.00012 & 0.0000476 \\
+Expected loss rate: earthquake & 0.0000288 & 0.0000252 \\
+Cold event frequency (NRI) & 12.9 & 12.7 \\
+Community resilience & 2.48 & 2.48 \\
+\end{longtable}
+
+\textbf{Relationship to the data.} Spearman correlations between the
+leading eigenvectors and the original features (Table 8) show that the
+two dominant directions of the \(d = 12\) graph capture different
+things. The Fiedler vector \(q_2\) tracks realized 2018--2024 exposure:
+it correlates strongly with housing assistance per capita (0.80),
+declared Individual Assistance disasters (0.80) and severely damaged
+renters (0.63), and only weakly with any baseline NRI feature. The third
+eigenvector \(q_3\) instead tracks baseline hazard climate, contrasting
+hurricane risk (\(-0.64\)) with cold frequency (0.45) and wildfire risk
+(0.46). Mapped back to counties (Figure 8), the nodal domains of \(q_2\)
+form a map of realized disaster exposure without any geographic input.
+One domain covers the Gulf and Southeast Atlantic coasts (consistent
+with Hurricanes Laura, Ida, Michael, Florence and Ian), California
+(wildfires), the Missouri River valley (2019 floods), Kentucky and
+Tennessee (2021 tornadoes, 2022 floods), the New Jersey--New York
+corridor (Ida's remnants) and Alaska (2018 Anchorage earthquake, 2022
+Typhoon Merbok); the other covers the interior West, Great Plains, Upper
+Midwest and much of the Northeast interior, where declared exposure was
+limited. Median feature values by domain (Table 7) confirm the split is
+driven by realized exposure {[}verify: housing assistance and IA
+declarations nonzero in one domain, near zero in the other{]}. Thus,
+even with seven baseline features against five realized-exposure
+features, the graph's primary division is who was actually hit, with
+baseline hazard climate as secondary variation. Realized FEMA measures
+carry this signal far more than NOAA-based damage estimates, which
+correlate only weakly with \(q_2\) (0.21).
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Spearman rank correlations between each original feature and
+selected eigenvectors of the normalized Laplacian (\(d = 12\),
+\(k = 16\)). \(q_2\) tracks realized 2018--2024 disaster exposure,
+\(q_3\) tracks baseline hazard climate (hurricane risk versus cold and
+wildfire), and \(q_{10}\) has no dominant driver.}\tabularnewline
+\toprule\noalign{}
+& \(q_2\) & \(q_3\) & \(q_{10}\) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+& \(q_2\) & \(q_3\) & \(q_{10}\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Severely damaged renters (per 1k residents) & 0.63 & -0.06 & 0.09 \\
+Housing assistance (USD per capita) & 0.80 & 0.04 & -0.13 \\
+Property damage / building value & 0.21 & -0.10 & -0.01 \\
+IA-declared disasters & 0.80 & 0.05 & -0.11 \\
+Winter weather events (per year) & -0.09 & 0.41 & 0.07 \\
+Expected loss rate: hurricane & 0.05 & -0.64 & -0.06 \\
+Expected loss rate: inland flood & -0.01 & 0.05 & 0.02 \\
+Expected loss rate: wildfire & 0.28 & 0.46 & -0.18 \\
+Expected loss rate: tornado & -0.10 & -0.12 & 0.17 \\
+Expected loss rate: earthquake & -0.06 & -0.26 & 0.19 \\
+Cold event frequency (NRI) & -0.15 & 0.45 & 0.06 \\
+Community resilience & -0.14 & -0.05 & 0.02 \\
+\end{longtable}
+
+\subsection{E-7: Key Properties and Preliminary
+Findings}\label{e-7-key-properties-and-preliminary-findings}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Exposure-only features are not enough to tell counties apart.}
+  With realized disaster features alone, about 450 counties collapse
+  into identical vectors and the kNN graphs fragment at small \(k\).
+  Adding baseline hazard features removes all duplicates and gives a
+  well-connected graph.
+\item
+  \textbf{The graph is a continuum, not a set of discrete clusters.} All
+  feature sets are connected for \(k \ge 8\), degree and clustering
+  distributions are unimodal, and the Laplacian spectrum rises smoothly
+  with no large gaps.
+\item
+  \textbf{Realized shocks organize the primary structure.} Even though
+  baseline features outnumber realized-exposure features, the Fiedler
+  vector tracks who was actually hit in 2018--2024, and its nodal
+  domains reproduce a recognizable map of major declared disasters
+  without geographic input. Baseline hazard climate (hurricane versus
+  cold) appears as the secondary direction.
+\item
+  \textbf{Implications for the full study.} Shock and baseline features
+  carry complementary information and belong in the same graph, but
+  block weighting and the treatment of zero-inflated features will
+  matter. Realized FEMA measures carry far more signal than NOAA damage
+  estimates. Next steps are adding the persistent (ACS) block, testing
+  sensitivity to transforms and weights, and relating the resulting
+  county types to changes in homelessness counts.
+\end{itemize}
+
+
+
+
+\end{document}
