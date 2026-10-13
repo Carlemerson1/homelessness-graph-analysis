@@ -23,7 +23,7 @@ panel <- list(
   dds |> filter(ia_declared) |> mutate(year = year(incidentBeginDate)) |>
     summarise(n_ia_decl = n_distinct(disasterNumber), .by = c(stcofips, year)),
   nyfed |> mutate(stcofips = fips, year = year(begin_date)) |>
-    summarise(dmg    = sum(damages_property_adj[hazard != "cold"], na.rm = TRUE),
+    summarise(dmg = sum(damages_property_adj[hazard != "cold"], na.rm = TRUE),
               n_cold = n_distinct(event_id[hazard == "cold"]), .by = c(stcofips, year))
 ) |>
   reduce(full_join, by = c("stcofips", "year")) |>
@@ -45,16 +45,16 @@ fv <- panel |>
   left_join(nri, by = "stcofips") |>
   transmute(stcofips, year,
             dis_severe_renter_pk = severe_renter / population * 1000,
-            dis_ha_pc            = ha / population,
-            dis_dmg_rate         = dmg / buildvalue,
-            dis_n_ia_decl        = n_ia_decl,
-            dis_cold_events_py   = n_cold / (year - min(YRS) + 1))
+            dis_ha_pc = ha / population,
+            dis_dmg_rate = dmg / buildvalue,
+            dis_n_ia_decl = n_ia_decl,
+            dis_cold_events_py = n_cold / (year - min(YRS) + 1))
 
 # ---- tier 2: shock character + response, one row per exposed county ----
 tier2 <- panel |>
   filter(ha > 0) |>
-  summarise(dis_recency      = max(YRS) - weighted.mean(year, ha),
-            dis_peak_share   = max(ha) / sum(ha),
+  summarise(dis_recency = max(YRS) - weighted.mean(year, ha),
+            dis_peak_share = max(ha) / sum(ha),
             dis_renter_share = sum(reg_renter) / sum(reg_renter + reg_owner),
             dis_aid_coverage = if_else(sum(damage_owner) > 0, sum(ha_owner) / sum(damage_owner), NA),
             .by = stcofips) |>
@@ -69,6 +69,6 @@ stopifnot(!anyDuplicated(select(fv, stcofips, year)),
 nrow(tier2)  # exposed counties available for subclustering
 fv |> group_split(year) |> map(\(d) round(cor(select(d, starts_with("dis_"))), 2))  # redundancy by year
 
-write_csv(fv,    "data/features/outputs/fv_transient_disaster_county_year.csv")
-write_csv(tier2, "data/features/outputs/fv_transient_disaster_tier2_county.csv")
-write_csv(panel, "data/features/outputs/panel_disaster_county_year.csv")
+write_csv(fv,    "data/features/fv_transient_disaster_county_year.csv")
+write_csv(tier2, "data/features/fv_transient_disaster_tier2_county.csv")
+write_csv(panel, "data/features/panel_disaster_county_year.csv")
