@@ -1,5 +1,7 @@
 ---
 title: "Experiment: Natural Disaster Exposure Graph"
+author: "Douglas Williams & Carl Emerson"
+date: today
 format:
     pdf:
         toc: false
