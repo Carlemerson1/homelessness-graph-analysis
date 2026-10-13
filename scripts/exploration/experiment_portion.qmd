@@ -79,8 +79,11 @@ dat |>
 
 ```
 
+All dollar, count, and rate features are heavily right-skewed and zero-inflated (most counties were never hit), so each is transformed as $\log(x + c)$ with $c$ equal to half the feature's smallest positive value. The community resilience index is positive, roughly symmetric and left untransformed. All features are then standardized to mean 0 and variance 1, so no feature dominates Euclidean distance because of its units. Counties missing any feature (`r nrow(fv) - nrow(Z)` counties) are dropped, so all three feature sets use the same `r nrow(Z)` counties.
+
 ```{r}
 #| label: e1-dups
+#| output: true
 #| tbl-cap: "Counties whose feature vector exactly duplicates another county's, by feature set."
 
 tibble(set = names(X), n = nrow(Z), duplicates = map_int(X, \(m) sum(duplicated(m)))) |>
@@ -88,4 +91,41 @@ tibble(set = names(X), n = nrow(Z), duplicates = map_int(X, \(m) sum(duplicated(
 
 ```
 
-All dollar, count, and rate features are heavily right-skewed and zero-inflated (most counties were never hit), so each is transformed as $\log(x + c)$ with $c$ equal to half the feature's smallest positive value. The community resilience index is positive, roughly symmetric and left untransformed. All features are then standardized to mean 0 and variance 1, so no feature dominates Euclidean distance because of its units. Counties missing any feature (`r nrow(fv) - nrow(Z)` counties) are dropped, so all three feature sets use the same `r nrow(Z)` counties.
+451 counties fall into 60 groups of identical feature vectors in the 3- and 5-feature sets. Each group consists of counties with no recorded housing assistance or property damage over 2018–2024 and the same number of winter weather events (only 19 counties have no exposure at all). Because cold events are a count over seven years, they take few distinct values, so exposure features alone cannot distinguish counties within a group. For $d \in \{3, 5\}$ each group is collapsed to a single node, with its multiplicity recorded, before graph construction; adding the NRI baseline features ($d = 12$) removes all duplicates.
+
+
+## E-2: Pairwise Interaction Matrix
+
+```{r}
+#| label: e2-kernel
+#| output: true
+
+# collapse identical feature vectors to one node (no-op for d12, which has no duplicates).
+# keeps each node's multiplicity and a county -> node map so labels can be mapped back later.
+dedup <- function(m) {
+  key <- do.call(paste, as.data.frame(m))
+  u   <- !duplicated(key)
+  list(X = m[u, , drop = FALSE], mult = as.vector(table(key)[key[u]]), node = match(key, key[u]))
+}
+
+# all-to-all Gaussian (RBF) affinity for one feature matrix m (rows = nodes)
+rbf <- function(m) {
+  r  <- rowSums(m^2)
+  D2 <- pmax(outer(r, r, "+") - 2 * tcrossprod(m), 0) # squared euclidean dist via ||a||^2 + ||b||^2 - 2a.b (vectorized, no loops)
+  s  <- median(sqrt(D2[upper.tri(D2)])) # bandwidth sigma = median pairwise distance
+  W  <- exp(-D2 / (2 * s^2)) # similarity in (0, 1]; 1 = identical
+  diag(W) <- 0 # no self-loops
+  structure(W, sigma = s)
+}
+
+D <- map(X, dedup) # deduplicated feature sets
+W <- map(D, \(d) rbf(d$X)) # one affinity matrix per feature set (d3, d5, d12)
+
+tibble(set = names(W), counties = map_int(X, nrow), nodes = map_int(W, nrow),
+       sigma = map_dbl(W, attr, "sigma")) |>
+  knitr::kable(digits = 3, caption = "Graph size and kernel bandwidth by feature set.")
+```
+
+For each feature set we build a dense, symmetric $n \times n$ affinity matrix using a Gaussian (RBF) kernel on standardized features, $W_{ij} = \exp\!\big(-\lVert x_i - x_j \rVert^2 / 2\sigma^2\big)$, with $W_{ii} = 0$. Nodes are the deduplicated feature vectors from E-1, so $n = 2{,}751$ for $d = 3$, $2{,}752$ for $d = 5$, and $3{,}142$ (one node per county) for $d = 12$; for the lower dimensions, a node may represent several counties with identical disaster profiles, and node multiplicities are kept to map results back to counties. Every off-diagonal weight therefore lies strictly between 0 and 1, approaching 1 for counties with nearly identical disaster profiles and decaying smoothly
+
+## E-3 kNN Graphs and Connected Components
