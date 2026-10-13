@@ -132,3 +132,72 @@ tibble(set = names(W), counties = map_int(X, nrow), nodes = map_int(W, nrow),
 For each feature set we build a dense, symmetric $n \times n$ affinity matrix using a Gaussian (RBF) kernel on standardized features, $W_{ij} = \exp\!\big(-\lVert x_i - x_j \rVert^2 / 2\sigma^2\big)$, with $W_{ii} = 0$. Nodes are the deduplicated feature vectors from E-1, so $n = 2{,}751$ for $d = 3$, $2{,}752$ for $d = 5$, and $3{,}142$ (one node per county) for $d = 12$; for the lower dimensions, a node may represent several counties with identical disaster profiles, and node multiplicities are kept to map results back to counties. Every off-diagonal weight therefore lies strictly between 0 and 1, approaching 1 for counties with nearly identical disaster profiles and decaying smoothly
 
 ## E-3 kNN Graphs and Connected Components
+
+```{r}
+#| label: e3-knn
+#| output: true
+
+ks <- 2^(1:6)
+
+# exact NN, computed once at k_max; every smaller k is a column prefix
+# col 1 is each node itself (distance 0), so neighbors start at column 2
+nn <- map(D, \(d) nn2(d$X, k = max(ks) + 1))
+
+# kNN graph for one k: directed k-nearest edges, weighted by the RBF kernel from E-2
+# then symmetrized by union (edge if either node is in the other's k nearest)
+# kernel weights are symmetric, so merging the two directions keeps one copy
+knn_graph <- function(nn, k, sigma) {
+  idx <- 2:(k + 1)
+  g <- graph_from_edgelist(cbind(rep(seq_len(nrow(nn$nn.idx)), k), as.vector(nn$nn.idx[, idx])),
+                           directed = FALSE)
+  E(g)$weight <- exp(-as.vector(nn$nn.dists[, idx])^2 / (2 * sigma^2))
+  simplify(g, edge.attr.comb = "first")
+}
+
+# all graphs: G$d12[["16"]] is the d=12 graph at k=16
+G <- map2(nn, W, \(nn, w) map(ks, \(k) knn_graph(nn, k, attr(w, "sigma"))) |> set_names(ks))
+
+cc <- imap_dfr(G, \(gs, set) tibble(
+  set, k = ks,
+  components = map_int(gs, count_components),
+  giant_share = map_dbl(gs, \(g) max(components(g)$csize) / vcount(g))  # share of nodes in largest component
+))
+
+```
+
+From the all-to-all affinity matrix $W$, each node keeps only its $k$ largest affinities, i.e. its $k$ nearest neighbors in standardized feature space. These directed edges are symmetrized by union: $i$ and $j$ are adjacent if either is among the other's $k$ nearest neighbors, giving a sparse symmetric adjacency matrix with $A_{ij} = W_{ij}$ on retained edges and 0 elsewhere. Because the Gaussian kernel decreases monotonically in distance, the $k$ largest affinities in each row of $W$ are exactly the $k$ nearest neighbors in Euclidean distance. We therefore compute them once with an exact kd-tree search at $k = 64$ and take column prefixes for smaller $k$, which avoids sorting the dense matrix. We then count connected components for $k \in \{2, 4, \dots, 64\}$ in each feature set.
+
+```{r}
+#| label: fig-e3-components
+#| output: true
+#| fig-cap: "Number of connected components of the kNN graph as k increases, by feature set."
+#| fig-height: 3.5
+ggplot(cc, aes(k, components, color = set)) +
+  geom_line() + geom_point() +
+  scale_x_continuous(trans = "log2", breaks = ks) +
+  scale_y_log10() +
+  labs(x = "k (log2 scale)", y = "Connected components (log scale)", color = "Feature set") +
+  theme_minimal()
+```
+
+```{r}
+#| label: e3-table
+#| output: true
+cc |> pivot_wider(names_from = set, values_from = c(components, giant_share)) |>
+  knitr::kable(digits = 3, caption = "Components and largest-component share by k and feature set.")
+```
+
+```{r}
+#| label: e3-islands
+
+iso <- \(g, d) { m <- components(g)$membership; which(m != which.max(table(m))) }
+Z$stcofips[D$d12$node %in% iso(G$d12[["4"]])]
+
+Z |> mutate(ak = str_starts(stcofips, "02")) |>
+  summarise(across(all_of(feat_sets$d12), mean), .by = ak) |>
+  pivot_longer(-ak) |> pivot_wider(names_from = ak, names_prefix = "ak_") |>
+  arrange(desc(abs(ak_TRUE - ak_FALSE)))
+
+```
+
+All three feature sets yield a connected kNN graph from $k_c = 8$ onward, so for $k \ge 8$ the largest connected component is the full graph. At very small $k$ the exposure-only sets fragment heavily (146 and 133 components at $k = 2$, with the largest component holding under a third of nodes). Counties without housing or damage exposure differ only in cold-event frequency, so they lie along a nearly one-dimensional set in feature space, and sparse kNN graphs on such sets break into short chains. Adding the NRI baseline features ($d = 12$) spreads counties across more dimensions, and the graph is 91% connected already at $k = 2$. For $d = 12$, the single component remaining at $k = 4$ consists of 29 of Alaska's 30 boroughs and census areas. Alaska is separated almost entirely by its baseline hazard profile: near-zero expected tornado and inland flood losses (6.2 and 3.6 standard deviations below the national mean on the log scale) and elevated earthquake risk (+1.5 SD), so the graph recovers a distinct hazard region without any geographic input. The near-identical behavior of $d = 3$ and $d = 5$ indicates that the two additional features are largely redundant with housing assistance.
