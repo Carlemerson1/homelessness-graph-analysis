@@ -463,14 +463,14 @@ of the k = 16 kNN graph by feature set.}
 
 \end{figure}%
 
-We choose \(k=16\), comfortably above the connectivity threshold \$k\_c
-= 8. Since edges are symmetrized by union, every node has degree at
-least 16; degree above that comes from being among other nodes' nearest
-neighbors. The degree distribution is therefore right-skewed; most nodes
-sit right above the minumum and the tails are very light, with \(d=12\)
-having a notably heavier tail, consistent with ``hubness'' in higher
-dimensions, where a few nodes near the center of the data become nearest
-neighbords of many others.
+We choose \(k=16\), comfortably above the connectivity threshold
+\(k_c = 8\). Since edges are symmetrized by union, every node has degree
+at least 16; degree above that comes from being among other nodes'
+nearest neighbors. The degree distribution is therefore right-skewed;
+most nodes sit right above the minumum and the tails are very light,
+with \(d=12\) having a notably heavier tail, consistent with ``hubness''
+in higher dimensions, where a few nodes near the center of the data
+become nearest neighbors of many others.
 
 Local clustering coefficients are concentrated around a single mode,
 typical of kNN graphs on geometric data: a county's neighbors tend to be
@@ -723,11 +723,6 @@ Findings}\label{e-7-key-properties-and-preliminary-findings}
   into identical vectors and the kNN graphs fragment at small \(k\).
   Adding baseline hazard features removes all duplicates and gives a
   well-connected graph.
-\item
-  \textbf{The graph is a continuum, not a set of discrete clusters.} All
-  feature sets are connected for \(k \ge 8\), degree and clustering
-  distributions are unimodal, and the Laplacian spectrum rises smoothly
-  with no large gaps.
 \item
   \textbf{Realized shocks organize the primary structure.} Even though
   baseline features outnumber realized-exposure features, the Fiedler
