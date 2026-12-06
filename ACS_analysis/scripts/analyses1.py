@@ -1,8 +1,8 @@
 import pandas as pd
 import numpy as np
 from tqdm import tqdm
-#import matplotlib.pyplot as plt
-#from matplotlib.ticker import FormatStrFormatter, StrMethodFormatter
+# import matplotlib.pyplot as plt
+# from matplotlib.ticker import FormatStrFormatter, StrMethodFormatter
 from ipumspy import readers
 import gc
 import time
@@ -44,21 +44,35 @@ def analyses_1(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
              chunk_size=chunk_size, year=year, key_cols=key_cols)
 
     # make county FIPS code variable
-    df["FULLFIP"] = df.STATEFIP.astype(str) + df.COUNTYFIP.astype(str)
-    
-    CT_FIPS_OldtoNew_map = {9013: 9110, 9003: 9110, 9005: 9160,
-                              9007: 9130, 9011: 9180, 9015: 9150}
+    # CE: This wasn't zero-padded, and could result in the same FIPS codes for difference counties,
+    #     and generally, a code that isn't 5 digits. The FV's need to be regenerated unfortunately...
 
-    CT_FIPS_NewtoOld_map = {9190: 9001, 9120: 9001,
-                              9140: 9009, 9170: 9009}
-
-    # check_if_code_in_2024 = {9001, 9009}
-    # check = any(item in data_matrix_2024.FULLFIP for item in check_if_code_in_2024)
-    # print(check)
+    df["FULLFIP"] = df.STATEFIP.astype(int).astype(str).str.zfill(2) + df.COUNTYFIP.astype(int).astype(str).str.zfill(3)
+    # df["FULLFIP"] = df.STATEFIP.astype(str) + df.COUNTYFIP.astype(str) # previous
     
-    # swap out CT FIPS codes to be approximately comparable
-    if year < 2022: df["FULLFIP"].replace(CT_FIPS_OldtoNew_map, inplace=True)
-    else: df["FULLFIP"].replace(CT_FIPS_NewtoOld_map, inplace=True)
+    # These need to be 5 digit FIPS codes
+    # CT_FIPS_OldtoNew_map = {9013: 9110, 9003: 9110, 9005: 9160,
+    #                           9007: 9130, 9011: 9180, 9015: 9150}
+
+    # CT_FIPS_NewtoOld_map = {9190: 9001, 9120: 9001,
+    #                           9140: 9009, 9170: 9009}
+
+
+
+    # # check_if_code_in_2024 = {9001, 9009}
+    # # check = any(item in data_matrix_2024.FULLFIP for item in check_if_code_in_2024)
+    # # print(check)
+    
+    # # swap out CT FIPS codes to be approximately comparable
+    # if year < 2022: df["FULLFIP"].replace(CT_FIPS_OldtoNew_map, inplace=True)
+    # else: df["FULLFIP"].replace(CT_FIPS_NewtoOld_map, inplace=True)
+
+    # copied my ct_harmonize funct to python syntax
+    CT_MAP = {"09001": "09001", "09003": "09003", "09005": "09005", "09007": "09007",
+            "09009": "09009", "09011": "09011", "09013": "09003", "09015": "09015",
+            "09110": "09003", "09120": "09001", "09130": "09007", "09140": "09009", "09150": "09015",
+            "09160": "09005", "09170": "09009", "09180": "09011", "09190": "09001"}
+    df["FULLFIP"] = df["FULLFIP"].replace(CT_MAP)
 
     # make household total income (family income for ONI GQs)
     df["HhldUnitInc"] = df["HHINCOME"]
@@ -250,7 +264,7 @@ def analyses_2(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     
     print("\nLoading in Person-Level Detail Crosswalk")
     if person_econ_xwalk_path == None: person_econ_xwalk_path = f"ref_data_xwalk_{year}"
-    person_econ_xwalk = pd.read_csv(person_econ_xwalk_path)
+    person_econ_xwalk = pd.read_csv(person_econ_xwalk_path, dtype={"FULLFIP": str}) # Make sure fips is defined as a string
     print("\tPerson-Level Detail Crosswalk Successfully Loaded")
     
     # necessary variables for analyses 1
@@ -331,7 +345,7 @@ def analyses_2(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     fips_codes = df["FULLFIP"].unique()
     median_cty_commute_dict = {}
     for code in fips_codes:
-        pwgt_array = df[ (df["FULLFIP"] == code) ]["ValidEmplCommuteWgt"]
+        pwgt_array = df[ (df["FULLFIP"] == code) ]["ValidEmplCommuteWgt"] # CE: is there a reason you don't restrict to bottom quintile income? I assume small sample size -> could make the median for the FV unstable?
         commute_time = df[ (df["FULLFIP"] == code) ]["TRANTIME"]
         fips_median = np.nanpercentile(commute_time, 50, weights=pwgt_array, method="inverted_cdf").item()
         median_cty_commute_dict[code] = fips_median
@@ -393,7 +407,7 @@ def analyses_4(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     
     print("\nLoading in Person-Level Detail Crosswalk")
     if person_econ_xwalk_path == None: person_econ_xwalk_path = f"ref_data_xwalk_{year}"
-    person_econ_xwalk = pd.read_csv(person_econ_xwalk_path)
+    person_econ_xwalk = pd.read_csv(person_econ_xwalk_path, dtype={"FULLFIP": str}) # Make sure fips is defined as a string
     print("\tPerson-Level Detail Crosswalk Successfully Loaded")
     
     # necessary variables for analyses 1

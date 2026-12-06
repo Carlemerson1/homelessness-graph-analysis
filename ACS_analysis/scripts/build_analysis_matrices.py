@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.manifold import _utils # These two dependencies are required
+from scipy.spatial.distance import squareform
 from _t_sne import mod_TSNE
 
 MACHINE_EPSILON = np.finfo(np.double).eps
@@ -9,12 +11,15 @@ def build_feature_matrix(year:int=2019,
                          to_drop:list=["MedBurden80Pctile", 
                                        "MedBurdenFedPoor", 
                                        "MedCtPerBedPoor"]):
-    analyses_1 = pd.read_csv(f"cost_burden_vectors_{year}.csv", index_col="FULLFIP")
-    analyses_2 = pd.read_csv(f"analyses_2_features_{year}.csv", index_col="FULLFIP")
-    analyses_4 = pd.read_csv(f"analyses_4_features_{year}.csv", index_col="FULLFIP")
-   
+    read = lambda f: pd.read_csv(f, dtype={"FULLFIP": str}, index_col="FULLFIP")
+    analyses_1 = read(f"cost_burden_vectors_{year}.csv")
+    analyses_2 = read(f"analyses_2_features_{year}.csv")
+    analyses_4 = read(f"analyses_4_features_{year}.csv")
+
     data_matrix = analyses_1.join([analyses_2, analyses_4],
                                   how='left').reset_index()
+    # drop if no identified county (IPUMS COUNTYFIP = 0)
+    data_matrix = data_matrix[~data_matrix.FULLFIP.str.endswith("000")]
     
     # drop features we don't plan on using
     data_matrix.drop(to_drop, axis=1, inplace=True)
@@ -248,7 +253,7 @@ def diff_tsne(sim_matrices:np.array,
     sim_dist_mats = build_sim_dist_mats(sim_matrices)
     
     # compute mean joint probabilities P matrix across similarity matrices
-    mean_P = comp_mean_P(sim_dist_mats, desired_perplexity=perplexity, verbose)
+    mean_P = comp_mean_P(sim_dist_mats, desired_perplexity=perplexity, verbose=verbose)
     
     # train embedding space using mean joint probabilities P matrix
     X_embedded = mod_TSNE(n_components=n_components, 
