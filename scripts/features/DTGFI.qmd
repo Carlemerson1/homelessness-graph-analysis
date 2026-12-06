@@ -1,0 +1,90 @@
+## DTGFI - Did They Get F'd Index (Disaster Housing Impact Index)
+
+DTGFI collapses my disaster features into a standalone county-year measure. Cumulative FEMA housing assistance per capita, log-scaled,
+
+$$
+\text{DTGFI}_{i,t} = \log\!\left(1 + \frac{1}{P_i}\sum_{\tau=2018}^{t} \text{HA}_{i,\tau}\right), \qquad t = 2019,\dots,2024,
+$$
+
+where $\text{HA}_{i,\tau}$ is FEMA IHP housing assistance (renter + owner) to county $i$ in year $\tau=2018$ and $P_i$ is its 2020 population. Notice $\tau$ is the indexing variable in the sum, not $t$, which is deliberate; we are creating a cumulative sum since the ACS pipeline takes year to year differences, and the difference of a running total is just that year's new aid $\Delta\text{DTGFI}_{i,t} \approx \log(1 + HA_{i,t}/P_i)$ for small amounts, which is always $\ge 0$. A disaster therefore shows up once, in the year it hits, instead of as a $+X$ then $-X$ sign flip, which is what we'd get from differencing a yearly measure. I chose housing assistance bc in my spectral analysis, the Fiedler vector of the full 12 feature disaster graph correlated about 0.80 with housing assistance and IA declarations and almost nothing with baseline NRI risk, and housing assistance only exists when IA is declared, so it carries both.
+
+We use $\log \! \text{1p} = \log(1 + x)$ transform because aid per capita is zero inflated and extremely right skewed. The log transform compresses the counties that were F'd so they dont dominate the minmax scaling and cosine similarities. The $+1$ part gives the zero aid counties a value of 0 for this feature ($\log 1 = 0$).
+
+
+
+## Validation Stuff
+
+```{r}
+#| label: setup
+#| message: false
+#| collapse: true
+#| echo: false
+library(tidyverse)
+library(here)
+library(usmap)
+
+dtgfi <- read_csv(here("data/features/dtgfi_county_year.csv"), col_types = cols(FULLFIP = "c"))
+q2    <- read_csv(here("data/features/fiedler_q2_d12.csv"), col_types = cols(FULLFIP = "c"))
+```
+
+
+### DTGFI is cumulative, it should never decrease within a county; its year to year differences should all be $\ge 0$.
+
+```{r}
+#| label: check1-gt0
+#| echo: false
+dtgfi |>
+  summarise(Counties = n_distinct(FULLFIP), `Share with any aid` = mean(DTGFI > 0),
+            `Max DTGFI` = max(DTGFI), .by = year) |>
+  knitr::kable(digits = 3, caption = "DTGFI coverage by year (cumulative from 2018).")
+
+d <- dtgfi |> arrange(FULLFIP, year) |> mutate(dDTGFI = DTGFI - lag(DTGFI), .by = FULLFIP)
+stopifnot(all(d$dDTGFI >= -1e-12, na.rm = TRUE))  # no negative yty differences
+```
+Agreement w Fiedler vector (kind of the basis of my argument)
+
+```{r}
+#| label: fiedler-cor
+#| echo: false
+v <- dtgfi |> filter(year == 2024) |> inner_join(q2, by = "FULLFIP")
+rho <- cor(v$DTGFI, v$q2, method = "spearman")
+rho
+```
+
+DTGFI (2024) has Spearman correlation of `r round(rho, 2)` with the Fiedler vector of the full 12 feature disaster graph (the sign of an eigenvector is arbitrary, so magnitude is what matters): our index captures most of the graph's main structure. For our purposes, this is most definitely sufficient.
+
+### Do nodal domains agree? 
+
+```{r}
+#| label: domain-agree
+#| echo: false
+v |>
+  summarise(Counties = n(), `Share with any aid` = mean(DTGFI > 0),
+            `Median DTGFI` = median(DTGFI), `Mean DTGFI` = mean(DTGFI), .by = domain) |>
+  knitr::kable(digits = 3, caption = "DTGFI (2024) by nodal domain of the Fiedler vector.")
+
+agree <- mean((v$domain == "Realized exposure") == (v$DTGFI > 0))
+agree
+```
+
+
+### Map
+
+```{r}
+#| label: fig-dtgfi-map
+#| echo: false
+#| fig-cap: "DTGFI in 2024: log of cumulative 2018-2024 FEMA housing assistance per capita."
+#| fig-height: 4
+source(here("scripts/utils/ct_harmonize.R"))  # provides ct_map: every CT code -> harmonized unit
+
+d24 <- filter(dtgfi, year == 2024)
+map_df <- bind_rows(
+  rename(d24, fips = FULLFIP),
+  # fill every legacy-county and planning-region CT code with its harmonized unit's value - THE DATA ITSELF IS FINE, JUST NEED THIS FIX FOR THE MAP!!
+  tibble(fips = names(ct_map), FULLFIP = unname(ct_map)) |> inner_join(d24, by = "FULLFIP") |> select(-FULLFIP)
+) |> distinct(fips, .keep_all = TRUE)
+
+plot_usmap(data = map_df, values = "DTGFI", regions = "counties", color = "white", linewidth = 0.05) +
+  scale_fill_viridis_c(option = "magma", direction = -1, name = "DTGFI") +
+  theme(legend.position = "right")
+```

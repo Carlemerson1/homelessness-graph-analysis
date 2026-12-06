@@ -448,6 +448,13 @@ plot_usmap(data = cty, values = "domain", regions = "counties", color = "white",
 ```
 
 ```{r}
+#| label: save-fiedler
+#| include: false
+write_csv(tibble(FULLFIP = Z$stcofips, q2 = E$d12$vectors[D$d12$node, 2], domain = cty$domain),
+          here("data/features/fiedler_q2_d12.csv"))
+```
+
+```{r}
 #| label: e5-profile
 #| output: true
 
