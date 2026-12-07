@@ -398,7 +398,7 @@ def analyses_2(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     # store outputs
     print(f"\nSaving outputs for year: {year}")
     analyses_2_df.to_csv(f"ACS_analysis/data/features/analyses_2_features_{year}.csv", index=False)
-    print(f"\nANALYSES COMPLETE FOR {year}")
+    print(f"\nANALYSES 2 & 3 COMPLETE FOR {year}")
 
 def analyses_4(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_00002.dat",
                chunk_size:int=100000, year:int=None, 
@@ -537,32 +537,39 @@ def analyses_4(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     # store outputs
     print(f"\nSaving outputs for year: {year}")
     analyses_4_df.to_csv(f"ACS_analysis/data/features/analyses_4_features_{year}.csv", index=False)
-    print(f"\nANALYSES COMPLETE FOR {year}")
+    print(f"\nANALYSES 4 COMPLETE FOR {year}")
     
 def run_all_analyses(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_00002.dat",
-                     chunk_size:int=100000, year:int=None):
+                     chunk_size:int=100000, year:int=None, analyses_list:list=[1,2,4]):
     
-    # run anlyses 1 
-    analyses_1(ddi_path=ddi_path, 
-               data_path=data_path,
-               chunk_size=chunk_size, year=year)
+    if 1 in analyses_list:
+        # run anlyses 1 
+        analyses_1(ddi_path=ddi_path,
+                   data_path=data_path,
+                   chunk_size=chunk_size, year=year)
     
-    # run analyses 2 and 3
-    analyses_2(ddi_path=ddi_path, data_path=data_path,
-                   chunk_size=chunk_size, year=year, 
-                   person_econ_xwalk_path=f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv")
+    if 2 in analyses_list:
+        # run analyses 2 and 3
+        analyses_2(ddi_path=ddi_path, data_path=data_path,
+                       chunk_size=chunk_size, year=year, 
+                       person_econ_xwalk_path=f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv")
 
-    # run analyses 4 
-    analyses_4(ddi_path=ddi_path, data_path=data_path,
-                   chunk_size=chunk_size, year=year, 
-                   person_econ_xwalk_path=f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv")
+    if 4 in analyses_list:
+        # run analyses 4 
+        analyses_4(ddi_path=ddi_path, data_path=data_path,
+                       chunk_size=chunk_size, year=year,
+                       person_econ_xwalk_path=f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv")
+    
+    print(f"\nREQUESTED ANALYSES COMPLETE FOR {year}")
     
 def run_all_year_analyses(ddi_path:str="IPUMS_extract_codebook.xml", 
                           data_path:str="usa_00002.dat",
                           chunk_size:int=100000,
-                          year_list:list=[2019, 2020, 2021, 2022, 2023, 2024]):
+                          year_list:list=[2019, 2020, 2021, 2022, 2023, 2024],
+                          analyses_list:list=[1,2,4]):
     
     for year in year_list:
         run_all_analyses(ddi_path=ddi_path, data_path=data_path,
-                         chunk_size=chunk_size, year=year)
+                         chunk_size=chunk_size, year=year,
+                         analyses_list=analyses_list)
     
