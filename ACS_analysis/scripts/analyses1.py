@@ -1,8 +1,8 @@
 import pandas as pd
 import numpy as np
 from tqdm import tqdm
-# import matplotlib.pyplot as plt
-# from matplotlib.ticker import FormatStrFormatter, StrMethodFormatter
+#import matplotlib.pyplot as plt
+#from matplotlib.ticker import FormatStrFormatter, StrMethodFormatter
 from ipumspy import readers
 import gc
 import time
@@ -48,32 +48,31 @@ def analyses_1(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     #     and generally, a code that isn't 5 digits. The FV's need to be regenerated unfortunately...
 
     df["FULLFIP"] = df.STATEFIP.astype(int).astype(str).str.zfill(2) + df.COUNTYFIP.astype(int).astype(str).str.zfill(3)
-    # df["FULLFIP"] = df.STATEFIP.astype(str) + df.COUNTYFIP.astype(str) # previous
+    """
+    df["FULLFIP"] = df.STATEFIP.astype(str) + df.COUNTYFIP.astype(str)
     
-    # These need to be 5 digit FIPS codes
-    # CT_FIPS_OldtoNew_map = {9013: 9110, 9003: 9110, 9005: 9160,
-    #                           9007: 9130, 9011: 9180, 9015: 9150}
+    CT_FIPS_OldtoNew_map = {9013: 9110, 9003: 9110, 9005: 9160,
+                              9007: 9130, 9011: 9180, 9015: 9150}
 
-    # CT_FIPS_NewtoOld_map = {9190: 9001, 9120: 9001,
-    #                           9140: 9009, 9170: 9009}
+    CT_FIPS_NewtoOld_map = {9190: 9001, 9120: 9001,
+                              9140: 9009, 9170: 9009}
 
-
-
-    # # check_if_code_in_2024 = {9001, 9009}
-    # # check = any(item in data_matrix_2024.FULLFIP for item in check_if_code_in_2024)
-    # # print(check)
-    
-    # # swap out CT FIPS codes to be approximately comparable
-    # if year < 2022: df["FULLFIP"].replace(CT_FIPS_OldtoNew_map, inplace=True)
-    # else: df["FULLFIP"].replace(CT_FIPS_NewtoOld_map, inplace=True)
-
+    # check_if_code_in_2024 = {9001, 9009}
+    # check = any(item in data_matrix_2024.FULLFIP for item in check_if_code_in_2024)
+    # print(check)
+    """
+    # swap out CT FIPS codes to be approximately comparable
     # copied my ct_harmonize funct to python syntax
     CT_MAP = {"09001": "09001", "09003": "09003", "09005": "09005", "09007": "09007",
             "09009": "09009", "09011": "09011", "09013": "09003", "09015": "09015",
             "09110": "09003", "09120": "09001", "09130": "09007", "09140": "09009", "09150": "09015",
             "09160": "09005", "09170": "09009", "09180": "09011", "09190": "09001"}
     df["FULLFIP"] = df["FULLFIP"].replace(CT_MAP)
-
+    """
+    if year < 2022: df["FULLFIP"].replace(CT_FIPS_OldtoNew_map, inplace=True)
+    else: df["FULLFIP"].replace(CT_FIPS_NewtoOld_map, inplace=True)
+    """
+    
     # make household total income (family income for ONI GQs)
     df["HhldUnitInc"] = df["HHINCOME"]
     # sub-out the household income with family income for people in ONI GQs
@@ -177,7 +176,7 @@ def analyses_1(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
                                                                                  axis=1).reset_index(names="FULLFIP")
 
     # save outputs loally
-    county_cost_burden_df.to_csv(f"cost_burden_vectors_{year}.csv", index=False)
+    county_cost_burden_df.to_csv(f"ACS_analysis/data/features/cost_burden_vectors_{year}.csv", index=False)
 
     # generate a household / family size variable for housed individuals
     hhld_size_df = df[['SAMPLE', 'SERIAL', 'PERNUM']]
@@ -228,7 +227,7 @@ def analyses_1(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
 
 
     # save outputs loally
-    person_econ_xwalk.to_csv(f"ref_data_xwalk_{year}.csv", index=False)
+    person_econ_xwalk.to_csv(f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv", index=False)
 
     print(f"\nCOMPLETED ANALYSES 1 FOR {year}")
 
@@ -263,7 +262,7 @@ def analyses_2(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
                person_econ_xwalk_path:str=None):
     
     print("\nLoading in Person-Level Detail Crosswalk")
-    if person_econ_xwalk_path == None: person_econ_xwalk_path = f"ref_data_xwalk_{year}"
+    if person_econ_xwalk_path == None: person_econ_xwalk_path = f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}"
     person_econ_xwalk = pd.read_csv(person_econ_xwalk_path, dtype={"FULLFIP": str}) # Make sure fips is defined as a string
     print("\tPerson-Level Detail Crosswalk Successfully Loaded")
     
@@ -345,12 +344,12 @@ def analyses_2(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     fips_codes = df["FULLFIP"].unique()
     median_cty_commute_dict = {}
     for code in fips_codes:
-        pwgt_array = df[ (df["FULLFIP"] == code) ]["ValidEmplCommuteWgt"] # CE: is there a reason you don't restrict to bottom quintile income? I assume small sample size -> could make the median for the FV unstable?
+        pwgt_array = df[ (df["FULLFIP"] == code) ]["ValidEmplCommuteWgt"] # if restrict to just the poor, median commute is always 0
         commute_time = df[ (df["FULLFIP"] == code) ]["TRANTIME"]
         fips_median = np.nanpercentile(commute_time, 50, weights=pwgt_array, method="inverted_cdf").item()
         median_cty_commute_dict[code] = fips_median
 
-    median_cty_commute_df = pd.DataFrame(median_cty_commute_dict, index=[0]).T.reset_index(names="FULLFIP").rename({0: "MedCtyCommutePoor"}, axis=1)
+    median_cty_commute_df = pd.DataFrame(median_cty_commute_dict, index=[0]).T.reset_index(names="FULLFIP").rename({0: "MedCtyCommute"}, axis=1)
 
     # get poor household-level dataset of number of subfamilies, bedrooms, and people (hhldsize)
     hhld_df = df[["GQTYPE", "SAMPLE", "SERIAL", "FULLFIP", "Inc20thPctileInd",
@@ -398,7 +397,7 @@ def analyses_2(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
 
     # store outputs
     print(f"\nSaving outputs for year: {year}")
-    analyses_2_df.to_csv(f"analyses_2_features_{year}.csv", index=False)
+    analyses_2_df.to_csv(f"ACS_analysis/data/features/analyses_2_features_{year}.csv", index=False)
     print(f"\nANALYSES COMPLETE FOR {year}")
 
 def analyses_4(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_00002.dat",
@@ -406,7 +405,7 @@ def analyses_4(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
                person_econ_xwalk_path:str=None):
     
     print("\nLoading in Person-Level Detail Crosswalk")
-    if person_econ_xwalk_path == None: person_econ_xwalk_path = f"ref_data_xwalk_{year}"
+    if person_econ_xwalk_path == None: person_econ_xwalk_path = f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}"
     person_econ_xwalk = pd.read_csv(person_econ_xwalk_path, dtype={"FULLFIP": str}) # Make sure fips is defined as a string
     print("\tPerson-Level Detail Crosswalk Successfully Loaded")
     
@@ -537,7 +536,7 @@ def analyses_4(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_000
     
     # store outputs
     print(f"\nSaving outputs for year: {year}")
-    analyses_4_df.to_csv(f"analyses_4_features_{year}.csv", index=False)
+    analyses_4_df.to_csv(f"ACS_analysis/data/features/analyses_4_features_{year}.csv", index=False)
     print(f"\nANALYSES COMPLETE FOR {year}")
     
 def run_all_analyses(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="usa_00002.dat",
@@ -551,12 +550,12 @@ def run_all_analyses(ddi_path:str="IPUMS_extract_codebook.xml", data_path:str="u
     # run analyses 2 and 3
     analyses_2(ddi_path=ddi_path, data_path=data_path,
                    chunk_size=chunk_size, year=year, 
-                   person_econ_xwalk_path=f"ref_data_xwalk_{year}.csv")
+                   person_econ_xwalk_path=f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv")
 
     # run analyses 4 
     analyses_4(ddi_path=ddi_path, data_path=data_path,
                    chunk_size=chunk_size, year=year, 
-                   person_econ_xwalk_path=f"ref_data_xwalk_{year}.csv")
+                   person_econ_xwalk_path=f"ACS_analysis/data/ref_xwalks/ref_data_xwalk_{year}.csv")
     
 def run_all_year_analyses(ddi_path:str="IPUMS_extract_codebook.xml", 
                           data_path:str="usa_00002.dat",
