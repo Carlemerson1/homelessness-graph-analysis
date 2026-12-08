@@ -299,3 +299,10 @@ if __name__ == "__main__":
     pd.DataFrame(X_net, index=fips, columns=["tsne1", "tsne2", "tsne3"]).to_csv(f"{out_dir}/tsne_net_3d.csv")
 
     print(f"Saved {mean_sim.shape[0]} x {mean_sim.shape[1]} matrices and t-SNE embeddings to {out_dir}/")
+
+    ### TO RUN THIS FILE:
+    # copy and paste the lines below into terminal
+
+    # cd ACS_Analysis/features
+    
+    # python ../scripts/build_analysis_matrices.py
