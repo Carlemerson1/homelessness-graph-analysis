@@ -263,7 +263,8 @@ def diff_tsne(sim_matrices:np.array,
     X_embedded = mod_TSNE(n_components=n_components, 
                           learning_rate='auto',
                           init="random",
-                          perplexity=perplexity).fit_transform(P=mean_P,
+                          method = "exact",
+                          perplexity=perplexity).fit_transform(None, P=mean_P,
                                                                n_samples=n_samples)
     return X_embedded
 
@@ -278,4 +279,10 @@ if __name__ == "__main__":
     np.save(f"{out_dir}/mean_cos_sim.npy", mean_sim)
     pd.Series(fips, name="FULLFIP").to_csv(f"{out_dir}/mean_cos_sim_fips.csv", index=False)
     pd.concat(int_mat_dict["diff_matrices"], names=["year"]).to_csv(f"{out_dir}/diff_vectors.csv")
-    print(f"Saved {mean_sim.shape[0]} x {mean_sim.shape[1]} matrix to {out_dir}/")
+    
+    # 3d tSNE embedding of counties
+    np.random.seed(521)
+    X_emb = diff_tsne(int_mat_dict["sim_matrices"], n_components=3, perplexity=5, verbose=0)
+    pd.DataFrame(X_emb, index=fips, columns=["tsne1", "tsne2", "tsne3"]).to_csv(f"{out_dir}/tsne_3d.csv")
+
+    print(f"Saved {mean_sim.shape[0]} x {mean_sim.shape[1]} matrix and t-SNE embedding to {out_dir}/")
