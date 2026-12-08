@@ -285,4 +285,17 @@ if __name__ == "__main__":
     X_emb = diff_tsne(int_mat_dict["sim_matrices"], n_components=3, perplexity=5, verbose=0)
     pd.DataFrame(X_emb, index=fips, columns=["tsne1", "tsne2", "tsne3"]).to_csv(f"{out_dir}/tsne_3d.csv")
 
-    print(f"Saved {mean_sim.shape[0]} x {mean_sim.shape[1]} matrix and t-SNE embedding to {out_dir}/")
+
+
+    # TRYING SOMETHING ELSE!! YtY changes in ACS estimates is EXTREMELY noisy, tsne is a uniform ball. 
+    # spectrum has no clear gap. Basically very little structure
+    # trying net 2019 -> 2024 change: one change vector per county (averages out year-to-year ACS sampling noise)
+    net = int_mat_dict["data_dict"][2024] - int_mat_dict["data_dict"][2019]
+    net_sim = cosine_similarity(net.values)
+    np.fill_diagonal(net_sim, 0)
+    np.save(f"{out_dir}/net_cos_sim.npy", net_sim)
+    np.random.seed(521)
+    X_net = diff_tsne({2024: net_sim}, n_components=3, perplexity=5, verbose=0)
+    pd.DataFrame(X_net, index=fips, columns=["tsne1", "tsne2", "tsne3"]).to_csv(f"{out_dir}/tsne_net_3d.csv")
+
+    print(f"Saved {mean_sim.shape[0]} x {mean_sim.shape[1]} matrices and t-SNE embeddings to {out_dir}/")

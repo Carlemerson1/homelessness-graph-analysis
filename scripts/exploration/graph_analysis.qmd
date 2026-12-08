@@ -1,0 +1,295 @@
+---
+title: "Graph Analysis: County Change Graph (ACS + DTGFI)"
+format:
+  pdf:
+    keep-tex: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(here)
+library(igraph)         # graph construction / components
+library(scatterplot3d)  # static 3D plot
+
+# minimal .npy reader (avoids a Python/RcppCNPy dependency)
+read_npy <- function(path) {
+  con <- file(path, "rb"); on.exit(close(con))
+  ver  <- as.integer(readBin(con, "raw", 8)[7])                        # magic string + format version
+  hlen <- readBin(con, "integer", 1, size = if (ver == 1) 2 else 4, endian = "little")
+  hdr  <- rawToChar(readBin(con, "raw", hlen))
+  dims <- as.integer(strsplit(sub(".*'shape': \\(([^)]*)\\).*", "\\1", hdr), ",\\s*")[[1]])
+  x    <- readBin(con, "double", prod(dims), size = 8, endian = "little")
+  matrix(x, dims[1], dims[2], byrow = !grepl("'fortran_order': True", hdr))
+}
+
+mat_dir <- here("ACS_analysis/matrices")
+design  <- "net"   # "net": cosine similarity of net 2019-2024 change vectors; "yearly": mean of yearly-change similarities
+S     <- read_npy(file.path(mat_dir, if (design == "net") "net_cos_sim.npy" else "mean_cos_sim.npy"))
+fips  <- read_csv(file.path(mat_dir, "mean_cos_sim_fips.csv"), col_types = "c")$FULLFIP
+tsne  <- read_csv(file.path(mat_dir, if (design == "net") "tsne_net_3d.csv" else "tsne_3d.csv"),
+                  col_types = cols(FULLFIP = "c"))
+diffs <- read_csv(file.path(mat_dir, "diff_vectors.csv"), col_types = cols(FULLFIP = "c"))
+stopifnot(identical(tsne$FULLFIP, fips), isSymmetric(S))
+
+n  <- nrow(S)
+k  <- 16                                                             # kNN graph degree (as in the disaster experiment)
+T3 <- as.matrix(tsne[, c("tsne1", "tsne2", "tsne3")])
+
+# labels and palettes
+acs_lab <- c(
+  MedBurdenPoor20 = "Housing cost burden",
+  ShareMultiFam = "Multi-family households",
+  MedCtPerBedPoor = "Persons per bedroom",
+  MedCtyCommute = "Median commute",
+  PrimeAgeShareNotEmploy = "Prime-age not employed",
+  PoorImmigShare = "Immigrant share",
+  PoorMigrShare = "Recent movers",
+  ShareNoRecPriv = "No private insurance",
+  ShareRecBen = "Public benefit receipt",
+  MedShareNonPrivFormInc = "Non-wage income share"
+)
+okabe <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#F0E442", "#000000")
+
+# every figure -> figures/<name>.png (300 dpi); every table -> figures/<name>.tex
+fig_dir  <- here("figures")
+save_fig <- function(p, name, w = 6.5, h = 4) {
+  ggsave(file.path(fig_dir, paste0(name, ".png")), p, width = w, height = h, dpi = 300, bg = "white"); p
+}
+save_tab <- function(df, name, caption, ...) {
+  knitr::kable(df, format = "latex", booktabs = TRUE, escape = FALSE, label = name, caption = caption, ...) |>
+    writeLines(file.path(fig_dir, paste0(name, ".tex")))
+  knitr::kable(df, caption = caption, ...)
+}
+
+# t-SNE axes are unitless; panels are named by which pair of axes they show
+pair_lab <- \(p) paste0("Axes ", p[1], " & ", p[2])
+
+theme_embed <- theme_minimal(base_size = 10) +
+  theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"),
+        axis.text = element_blank(), axis.title = element_blank(), aspect.ratio = 1)
+```
+
+```{r}
+#| label: county-attributes
+# one row per county, in matrix order: population, DTGFI (2024), net 2019 -> 2024 change per feature
+nri   <- read_csv(here("data/persistent/NRI_Table_Counties/nri_hazardrisk_county_2025.csv"),
+                  col_types = cols(stcofips = "c"))
+dtgfi <- read_csv(here("data/features/dtgfi_county_year.csv"), col_types = cols(FULLFIP = "c"))
+
+county <- tibble(FULLFIP = fips) |>
+  left_join(select(nri, FULLFIP = stcofips, population), by = "FULLFIP") |>
+  left_join(filter(dtgfi, year == 2024) |> select(FULLFIP, DTGFI), by = "FULLFIP") |>
+  left_join(diffs |>
+              summarise(across(all_of(c(names(acs_lab), "DTGFI")), sum), .by = FULLFIP) |>  # sum of yearly changes = net change
+              rename_with(\(x) paste0("net_", x), -FULLFIP),
+            by = "FULLFIP") |>
+  bind_cols(as_tibble(T3))
+
+# long format of the three pairwise t-SNE projections, for faceted 2D plots
+pairs <- list(c(1, 2), c(1, 3), c(2, 3))
+proj_long <- function(df) map_dfr(pairs, \(p) df |>
+  mutate(x = .data[[paste0("tsne", p[1])]], y = .data[[paste0("tsne", p[2])]],
+         panel = pair_lab(p)))
+```
+
+## kNN graph + spectral clustering
+
+```{r}
+#| label: knn-graph
+# kNN graph: keep each county's k most similar counties (positive weights only), symmetrize by union
+S_ord <- S; diag(S_ord) <- -Inf # never pick a county as its own neighbor
+nn  <- t(apply(S_ord, 1, \(r) order(r, decreasing = TRUE)[1:k]))
+ij  <- cbind(rep(seq_len(n), k), as.vector(nn))
+A   <- matrix(0, n, n); A[ij] <- pmax(S[ij], 0); A <- pmax(A, t(A))
+g   <- graph_from_adjacency_matrix(A, mode = "undirected", weighted = TRUE)
+
+tibble(Nodes = n, k = k, Edges = ecount(g), Components = components(g)$no,
+       `Min kept similarity` = min(S[ij])) |>
+  save_tab("knn_graph", "Summary of the $k$-nearest-neighbor similarity graph.", digits = 3)
+```
+
+```{r}
+#| label: spectral
+# normalized Laplacian
+dinv <- 1 / sqrt(rowSums(A))
+L    <- diag(n) - A * outer(dinv, dinv)
+eg   <- eigen(L, symmetric = TRUE)
+vals <- rev(eg$values) # ascending
+vecs <- eg$vectors[, n:1]
+
+# eigengap heuristic: K = argmax (lambda_{K+1} - lambda_K), K in 2..10
+gaps <- diff(vals)
+K    <- which.max(gaps[2:10]) + 1
+K <- 4L  # manual override: gaps after lambda_2 and lambda_5 are nearly equal; K = 4 gives the most distinct clusters
+
+# spectral clustering
+U <- vecs[, 1:K]; U <- U / sqrt(rowSums(U^2))
+set.seed(521)
+county$cluster <- factor(kmeans(U, centers = K, nstart = 100)$cluster)
+write_csv(select(county, FULLFIP, cluster), file.path(mat_dir, paste0("spectral_clusters_", design, ".csv")))
+
+# descriptive names (from the cluster profiles; valid for design = "net", K = 4, seed 521)
+clus_lab <- c(`1` = "1: Less crowded", `2` = "2: Disaster-hit", `3` = "3: Improving", `4` = "4: Deteriorating")
+county$cluster_lab <- factor(clus_lab[as.character(county$cluster)], levels = clus_lab)
+```
+
+```{r}
+#| label: fig-eigs
+#| fig-cap: "The 20 smallest eigenvalues of the normalized Laplacian of the kNN graph ($k = 16$). The highlighted gap after $\\lambda_K$ sets the number of clusters."
+#| fig-height: 3
+p <- tibble(i = 1:20, lambda = vals[1:20]) |>
+  ggplot(aes(i, lambda)) +
+  geom_line(color = "grey60") +
+  geom_point(aes(fill = i <= K), shape = 21, size = 2.4, stroke = 0.6) +
+  geom_vline(xintercept = K + 0.5, linetype = "dashed", color = "grey40") +
+  annotate("text", x = K + 0.7, y = max(vals[1:20]), label = paste("K =", K), hjust = 0, size = 3.5) +
+  scale_fill_manual(values = c(`TRUE` = "#D55E00", `FALSE` = "white"), guide = "none") +
+  labs(x = "Eigenvalue index i", y = expression("Eigenvalue " * lambda[i])) +
+  theme_minimal(base_size = 10) + theme(panel.grid.minor = element_blank())
+save_fig(p, "fig-eigs", h = 3)
+```
+
+```{r}
+#| label: cluster-profile
+# who is in each cluster: size, share hit by disasters, mean net change per feature (scaled units) -> latex table
+prof <- county |>
+  summarise(Counties = n(), `Share with FEMA aid` = mean(DTGFI > 0),
+            across(starts_with("net_"), mean), .by = cluster) |>
+  arrange(cluster) |>
+  mutate(Counties              = as.character(Counties),
+         `Share with FEMA aid` = sprintf("%.0f\\%%", 100 * `Share with FEMA aid`),
+         across(starts_with("net_"), \(x) ifelse(round(x, 2) == 0, "0.00",              # no "-0.00"
+                                                sub("^-", "$-$", sprintf("%+.2f", x))))) |>  # typeset minus sign
+  rename_with(\(x) c(acs_lab, DTGFI = "DTGFI (new FEMA aid)")[sub("net_", "", x)], starts_with("net_")) |>
+  pivot_longer(-cluster) |>
+  pivot_wider(names_from = cluster, names_prefix = "Cluster ") |>
+  rename(Feature = name)
+
+knitr::kable(prof, format = "latex", booktabs = TRUE, escape = FALSE, align = c("l", rep("r", K)),
+             linesep = c("", "\\midrule", rep("", nrow(prof) - 2)),   # rule between size rows and feature rows
+             label = "cluster-profiles",
+             caption = "Cluster profiles: size, share of counties with any FEMA housing aid (2018--2024), and mean net 2019--2024 change per feature, in units of each feature's 2019 range.") |>
+  writeLines(here("figures/cluster_profiles.tex"))
+```
+
+## 1. Embedding colored by spectral cluster
+
+```{r}
+#| label: fig-tsne-cluster
+#| fig-cap: "3D t-SNE embedding of the 394 counties (cosine similarity of net 2019--2024 change vectors, perplexity 5), colored by spectral cluster. Top: 3D view. Bottom: the same points viewed along each pair of axes. Axes have no units; only distances between counties matter."
+#| fig-height: 7
+pal <- setNames(okabe[seq_len(K)], clus_lab)
+col <- pal[county$cluster]
+o   <- order(table(county$cluster)[county$cluster], decreasing = TRUE)  # largest cluster drawn first
+
+png(file.path(fig_dir, "fig-tsne-cluster.png"), width = 6.5, height = 7, units = "in", res = 300)
+layout(matrix(c(1, 1, 1, 2, 3, 4), 2, byrow = TRUE), heights = c(3, 1.2))
+scatterplot3d(T3[o, ], color = col[o], pch = 16, cex.symbols = 0.55,
+              xlab = "Axis 1", ylab = "Axis 2", zlab = "Axis 3",
+              cex.axis = 0.6, cex.lab = 0.9, col.axis = "grey40", col.grid = "grey85",
+              tick.marks = FALSE, label.tick.marks = FALSE,                   # t-SNE coordinates are unitless
+              angle = 55, box = FALSE, grid = TRUE, mar = c(2, 3, 0.5, 3))
+legend("topright", inset = c(0.02, 0.02), legend = clus_lab,
+       col = pal, pch = 16, pt.cex = 1.3, cex = 0.8, bty = "n")
+par(mar = c(2.5, 2.5, 0.5, 0.8), mgp = c(1.6, 0.4, 0), tcl = -0.2, cex.axis = 0.6, cex.lab = 0.8)
+for (p in pairs)
+  plot(T3[o, p], col = col[o], pch = 16, cex = 0.4, bty = "l", xaxt = "n", yaxt = "n",
+       xlab = paste("Axis", p[1]), ylab = paste("Axis", p[2]))
+invisible(dev.off())
+knitr::include_graphics(file.path(fig_dir, "fig-tsne-cluster.png"))
+```
+
+## 2. Population (measurement-noise check)
+
+```{r}
+#| label: fig-tsne-pop
+#| fig-cap: "t-SNE projections colored by county population (log scale). Smaller counties have noisier ACS estimates; a diffuse periphery of small counties would indicate the layout partly reflects sampling noise."
+#| fig-height: 3.2
+p <- county |> arrange(population) |> proj_long() |>
+  ggplot(aes(x, y, color = population)) +
+  geom_point(size = 0.9) +
+  scale_color_viridis_c(trans = "log10", labels = scales::label_comma(), name = "Population") +
+  facet_wrap(~panel) + theme_embed
+save_fig(p, "fig-tsne-pop", h = 3.2)
+```
+
+```{r}
+#| label: pop-noise
+# do small counties have weaker graph neighborhoods? (mean similarity to their k nearest neighbors)
+county$nn_strength <- rowMeans(matrix(S[ij], n, k))
+cor.test(log(county$population), county$nn_strength, method = "spearman", exact = FALSE)$estimate
+```
+
+## 3. Which features organize the embedding
+
+```{r}
+#| label: fig-tsne-features
+#| fig-cap: "t-SNE embedding (axes 1 & 2) colored by each county's net 2019--2024 change in each feature, in units of the feature's 2019 range. Red: increase; blue: decrease. Colors capped at the 98th percentile of absolute change."
+#| fig-height: 5
+feat_long <- county |>
+  pivot_longer(paste0("net_", names(acs_lab)), names_to = "feature", values_to = "change") |>
+  mutate(feature = factor(acs_lab[sub("net_", "", feature)], levels = acs_lab))
+lim <- quantile(abs(feat_long$change), 0.98)
+
+p <- feat_long |> arrange(abs(change)) |>
+  ggplot(aes(tsne1, tsne2, color = change)) +
+  geom_point(size = 0.5) +
+  scale_color_gradient2(low = "#2166AC", mid = "grey88", high = "#B2182B", midpoint = 0,
+                        limits = c(-lim, lim), oob = scales::squish, name = "Net change") +
+  facet_wrap(~feature, ncol = 5) + theme_embed +
+  theme(strip.text = element_text(size = 7.5), legend.position = "bottom", legend.key.width = unit(1.2, "cm"))
+save_fig(p, "fig-tsne-features", h = 5)
+```
+
+## 4. kNN graph edges on the embedding
+
+```{r}
+#| label: fig-tsne-edges
+#| fig-cap: "The $k = 16$ kNN similarity graph drawn on t-SNE axes 1 & 2. Nodes are colored by spectral cluster; edges are the graph's similarity links."
+#| fig-height: 5
+el    <- which(upper.tri(A) & A > 0, arr.ind = TRUE)
+edges <- tibble(x = T3[el[, 1], 1], y = T3[el[, 1], 2], xend = T3[el[, 2], 1], yend = T3[el[, 2], 2])
+
+p <- ggplot() +
+  geom_segment(data = edges, aes(x, y, xend = xend, yend = yend), color = "grey35", alpha = 0.06, linewidth = 0.2) +
+  geom_point(data = county, aes(tsne1, tsne2, fill = cluster_lab), shape = 21, color = "white", stroke = 0.25, size = 1.8) +
+  scale_fill_manual(values = pal, name = "Cluster") +
+  theme_embed + theme(legend.position = "right")
+save_fig(p, "fig-tsne-edges", h = 5)
+```
+
+## 5. Neighborhood preservation
+
+```{r}
+#| label: nn-preservation
+# share of each county's k nearest graph neighbors (by similarity) that are also its k nearest t-SNE neighbors
+Dt <- as.matrix(dist(T3)); diag(Dt) <- Inf
+map_dfr(c(5, 10, 16, 32), \(kk) {
+  nn_g <- t(apply(S_ord, 1, \(r) order(r, decreasing = TRUE)[1:kk]))
+  nn_t <- t(apply(Dt, 1, \(r) order(r)[1:kk]))
+  tibble(k = kk,
+         Preserved = mean(map_dbl(seq_len(n), \(i) length(intersect(nn_g[i, ], nn_t[i, ])) / kk)),
+         `Random baseline` = kk / (n - 1))
+}) |>
+  save_tab("nn_preservation", digits = 3, caption = "Neighborhood preservation of the t-SNE embedding: share of each county's $k$ most similar counties that are also among its $k$ nearest neighbors in the embedding.")
+```
+
+## 6. Disaster exposure (diagnostic)
+
+```{r}
+#| label: fig-tsne-dtgfi
+#| fig-cap: "t-SNE projections colored by DTGFI (cumulative 2018--2024 FEMA housing assistance per capita, log scale). Grey: no FEMA housing aid."
+#| fig-height: 3.2
+d6 <- proj_long(county)
+p <- ggplot(mapping = aes(x, y)) +
+  geom_point(data = filter(d6, DTGFI == 0), color = "grey80", size = 0.8) +
+  geom_point(data = filter(d6, DTGFI > 0) |> arrange(DTGFI), aes(color = DTGFI), size = 1) +
+  scale_color_viridis_c(option = "magma", direction = -1, end = 0.9, name = "DTGFI") +
+  facet_wrap(~panel) + theme_embed
+save_fig(p, "fig-tsne-dtgfi", h = 3.2)
+```

@@ -85,6 +85,9 @@ map_df <- bind_rows(
 ) |> distinct(fips, .keep_all = TRUE)
 
 plot_usmap(data = map_df, values = "DTGFI", regions = "counties", color = "white", linewidth = 0.05) +
-  scale_fill_viridis_c(option = "magma", direction = -1, name = "DTGFI") +
+  scale_fill_viridis_c(option = "magma", direction = -1, name = "DIH Index") +
   theme(legend.position = "right")
+
+ggsave(here("figures/fig-DIH-map-1.png"), width = 10, height = 6, dpi = 300, bg = "white")
+
 ```
