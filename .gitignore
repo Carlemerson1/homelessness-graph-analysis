@@ -4,3 +4,5 @@ data/transient/ny_fed/nyfed_disasterloss_county_2018-2026.csv
 **.DS_Store
 
 scripts/exploration/experiment_portion_cache
+
+__pycache__/
