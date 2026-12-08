@@ -15,6 +15,7 @@ library(tidyverse)
 library(here)
 library(igraph)         # graph construction / components
 library(scatterplot3d)  # static 3D plot
+library(usmap)
 
 # minimal .npy reader (avoids a Python/RcppCNPy dependency)
 read_npy <- function(path) {
@@ -292,4 +293,25 @@ p <- ggplot(mapping = aes(x, y)) +
   scale_color_viridis_c(option = "magma", direction = -1, end = 0.9, name = "DTGFI") +
   facet_wrap(~panel) + theme_embed
 save_fig(p, "fig-tsne-dtgfi", h = 3.2)
+```
+
+## 7. Clusters on the map
+
+```{r}
+#| label: fig-cluster-map
+#| fig-cap: "Spectral clusters of net 2019--2024 change. Grey: counties not identifiable in ACS microdata (mostly under 100,000 residents)."
+#| fig-height: 4
+source(here("scripts/utils/ct_harmonize.R"))  # ct_map: every CT code -> harmonized unit
+
+clus   <- select(county, FULLFIP, cluster_lab)
+map_df <- bind_rows(
+  rename(clus, fips = FULLFIP),
+  # fill every legacy-county and planning-region CT code with its harmonized unit's cluster
+  tibble(fips = names(ct_map), FULLFIP = unname(ct_map)) |> inner_join(clus, by = "FULLFIP") |> select(-FULLFIP)
+) |> distinct(fips, .keep_all = TRUE)
+
+p <- plot_usmap(data = map_df, values = "cluster_lab", regions = "counties", color = "white", linewidth = 0.05) +
+  scale_fill_manual(values = pal, breaks = names(pal), na.value = "grey90", name = "Cluster") +  # NA drawn grey, kept out of legend
+  theme(legend.position = "right")
+save_fig(p, "fig-cluster-map", h = 4)
 ```
