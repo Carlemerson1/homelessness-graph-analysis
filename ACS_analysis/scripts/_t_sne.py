@@ -906,7 +906,8 @@ class mod_TSNE(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator)
                     "barnes_hut algorithm as it relies on "
                     "quad-tree or oct-tree."
                 )
-            random_state = check_random_state(self.random_state)
+        random_state = check_random_state(self.random_state)
+        neighbors_nn = None
 
         if P is None:
             neighbors_nn = None
@@ -1149,7 +1150,7 @@ class mod_TSNE(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator)
         X_new : ndarray of shape (n_samples, n_components)
             Embedding of the training data in low-dimensional space.
         """
-        self._check_params_vs_input(X)
+        if X is not None: self._check_params_vs_input(X)
         embedding = self._fit(X=X, P=P, n_samples=n_samples)
         self.embedding_ = embedding
         return self.embedding_
