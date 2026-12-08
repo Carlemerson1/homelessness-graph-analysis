@@ -21,6 +21,10 @@ def build_feature_matrix(year:int=2019,
     # drop if no identified county (IPUMS COUNTYFIP = 0)
     data_matrix = data_matrix[~data_matrix.FULLFIP.str.endswith("000")]
     
+    # Carl: add DTGFI for this year
+    dtgfi = pd.read_csv("../../data/features/dtgfi_county_year.csv", dtype={"FULLFIP": str})
+    data_matrix = data_matrix.merge(dtgfi.loc[dtgfi.year == year, ["FULLFIP", "DTGFI"]], on="FULLFIP", how="inner")
+
     # drop features we don't plan on using
     data_matrix.drop(to_drop, axis=1, inplace=True)
     
@@ -262,3 +266,16 @@ def diff_tsne(sim_matrices:np.array,
                           perplexity=perplexity).fit_transform(P=mean_P,
                                                                n_samples=n_samples)
     return X_embedded
+
+if __name__ == "__main__":
+    import os
+    out_dir = "../matrices" # -> ACS_analysis/matrices/
+    os.makedirs(out_dir, exist_ok=True)
+
+    int_mat_dict, mean_sim = build_mean_sim_matrix()
+    fips = int_mat_dict["data_dict"][2019].index # row/column order of the matrix
+
+    np.save(f"{out_dir}/mean_cos_sim.npy", mean_sim)
+    pd.Series(fips, name="FULLFIP").to_csv(f"{out_dir}/mean_cos_sim_fips.csv", index=False)
+    pd.concat(int_mat_dict["diff_matrices"], names=["year"]).to_csv(f"{out_dir}/diff_vectors.csv")
+    print(f"Saved {mean_sim.shape[0]} x {mean_sim.shape[1]} matrix to {out_dir}/")
